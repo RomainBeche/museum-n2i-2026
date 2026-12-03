@@ -1,0 +1,207 @@
+.simple {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(14rem, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+  width: min(100%, 64rem);
+  margin: auto;
+  color: var(--cream, #f3e9d2);
+}
+.simple__visual {
+  display: grid;
+  place-items: center;
+  min-height: 18rem;
+  border-radius: var(--radius, 14px);
+  overflow: hidden;
+}
+.simple__visual svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 14rem);
+}
+.simple__side {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.25rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius, 14px);
+  background: rgb(15 26 46 / 0.6);
+  line-height: 1.5;
+}
+.simple__side p {
+  margin: 0;
+}
+.simple__kicker {
+  font: 600 0.8rem/1 var(--font-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold, #d6ad62);
+}
+.simple__status {
+  min-height: 4.5em;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+.simple__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.simple__buttons .button[aria-pressed='true'] {
+  background: var(--gold, #d6ad62);
+  color: #1a1408;
+}
+.simple__note {
+  font-size: 0.85rem;
+  color: var(--cream-dim, #cdbfa3);
+}
+
+/* 2006 — one hundred cancers, some of them prevented. */
+.vaccin__grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 6px;
+  width: min(100%, 24rem);
+  padding: 1rem;
+}
+.vaccin__grid span {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #8a3a5e;
+  transition: background 300ms var(--ease, ease);
+}
+.vaccin__grid span.is-protected {
+  background: #ffe3b0;
+  box-shadow: 0 0 8px #ffe3b0;
+}
+
+/* 2014 — a dark room lit by the LEDs switched on. */
+.led__room {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: radial-gradient(circle at 50% 35%, var(--light, #000) 0, transparent 70%), #05070d;
+}
+.led__bulb {
+  fill: var(--light, #222);
+}
+
+/* 2015 — 195 countries. */
+.paris__dots {
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  gap: 5px;
+  width: min(100%, 26rem);
+  padding: 1rem;
+}
+.paris__dots span {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #263552;
+}
+.paris__dots span.is-on {
+  background: #8fe0a0;
+  box-shadow: 0 0 6px #8fe0a0;
+}
+
+/* 2016 — five games. */
+.go__games {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.6rem;
+  width: 100%;
+  padding: 1rem;
+}
+.go__games button {
+  display: grid;
+  gap: 0.4rem;
+  place-items: center;
+  min-height: 7rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius, 14px);
+  background: #c99a5a;
+  color: #1a1408;
+  font: 600 0.9rem/1.2 var(--font-ui);
+  cursor: pointer;
+}
+.go__games button::before {
+  content: '';
+  width: 2.2rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #666, #111);
+  opacity: 0.25;
+}
+.go__games button[data-winner='alphago']::before {
+  opacity: 1;
+  box-shadow: 0 0 12px #8fd6ff;
+}
+.go__games button[data-winner='lee']::before {
+  opacity: 1;
+  background: radial-gradient(circle at 35% 35%, #fff, #bbb);
+}
+.go__score {
+  font: 600 1.6rem/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2021 — eighteen golden segments. */
+.webb polygon {
+  fill: #2a2c38;
+  stroke: #5a3a10;
+  stroke-width: 2;
+  transition: fill 500ms var(--ease, ease);
+}
+.webb.is-unfolded polygon {
+  fill: #e2b04a;
+}
+
+/* 2022 — a chat window. */
+.chat {
+  display: grid;
+  align-content: end;
+  gap: 0.6rem;
+  width: min(100%, 34rem);
+  min-height: 20rem;
+  padding: 1rem;
+  border-radius: var(--radius, 14px);
+  background: #f4f1ea;
+  color: #1a1d24;
+}
+.chat p {
+  max-width: 85%;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 14px;
+  background: #cfe8d8;
+}
+.chat p.is-question {
+  justify-self: end;
+  background: #dfe6f2;
+}
+.chat__cursor {
+  justify-self: start;
+  width: 0.5rem;
+  height: 1.2rem;
+  background: #1a1d24;
+  animation: chat-blink 1s steps(1) infinite;
+}
+@keyframes chat-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .simple {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .go__games button {
+    min-height: 5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat__cursor {
+    animation: none;
+  }
+}

@@ -81,3 +81,26 @@ describe('CRISPR-Cas9', () => {
     expect(host.children).toHaveLength(0);
   });
 });
+
+describe('the simpler memories', () => {
+  it.each([
+    ['vaccin-hpv', '[data-choice="1"]', '70 sur 100'],
+    ['led-bleue', '[data-led="b"]', 'bleu'],
+    ['accord-de-paris', 'button', '1,5 °C'],
+    ['alphago', '[data-game="3"]', 'Lee Sedol trouve'],
+    ['james-webb', 'button', 'Kourou'],
+  ])('%s answers its main control, and cleans up', async (id, selector, text) => {
+    const { host, unmount } = await mount(exhibit(id));
+    host.querySelector<HTMLButtonElement>(selector)!.click();
+    expect(host.querySelector('.simple__status')!.textContent).toContain(text);
+    unmount();
+    expect(host.children).toHaveLength(0);
+  });
+
+  it('chatgpt answers a question in the chat', async () => {
+    const { host, unmount } = await mount(exhibit('chatgpt'));
+    host.querySelector<HTMLButtonElement>('[data-prompt="2"]')!.click();
+    expect(host.querySelector('.chat')!.textContent).toContain('Vérifiez');
+    unmount();
+  });
+});

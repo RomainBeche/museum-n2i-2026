@@ -6,21 +6,21 @@ import type { ExhibitEntry } from '../../src/content/types';
 import { validateEntries } from '../../src/content/validate';
 
 describe('collection', () => {
-  it('has twenty memories, from 2046 back to 2007', () => {
+  it('has twenty memories, from 2046 back to 2006', () => {
     expect(collection).toHaveLength(20);
     expect(collection[0]!.year).toBe(2046);
-    expect(collection.at(-1)!.year).toBe(2007);
+    expect(collection.at(-1)!.year).toBe(2006);
     expect(collection.map((e) => e.year)).toEqual(YEARS);
     expect(new Set(collection.map((e) => e.id)).size).toBe(20);
     YEARS.forEach((year, i) => {
-      expect(year).toBeGreaterThanOrEqual(2007);
+      expect(year).toBeGreaterThanOrEqual(2006);
       expect(year).toBeLessThanOrEqual(2046);
       if (i > 0) expect(year).toBeLessThanOrEqual(YEARS[i - 1]!);
     });
   });
 
   it('hangs both 2007 memories, the Nuit de l’Info before the iPhone', () => {
-    expect(collection.slice(-2).map((e) => e.id)).toEqual([
+    expect(collection.slice(-3, -1).map((e) => e.id)).toEqual([
       'premiere-nuit-de-l-info',
       'premier-iphone',
     ]);

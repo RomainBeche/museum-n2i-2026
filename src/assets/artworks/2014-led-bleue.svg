@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="880" viewBox="0 0 700 880">
+<!-- « La lumière bleue » — original procedural painting. -->
+<defs><filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="14"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .47  0 0 0 0 .42  0 0 0 .5 0"/></filter><filter id="b"><feGaussianBlur stdDeviation="10"/></filter><radialGradient id="v" cx="50%" cy="50%" r="75%"><stop offset=".55" stop-opacity="0"/><stop offset="1" stop-color="#04060c" stop-opacity=".7"/></radialGradient></defs>
+<rect width="700" height="880" fill="#05070d"/>
+<radialGradient id="l" cx="350" cy="330" r="520" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff"/><stop offset=".08" stop-color="#d9ecff"/><stop offset=".25" stop-color="#9fc4f0" stop-opacity=".55"/><stop offset=".6" stop-color="#f3ead8" stop-opacity=".12"/><stop offset="1" stop-color="#f3ead8" stop-opacity="0"/></radialGradient>
+<path d="M0 620 L700 620 L700 880 L0 880 Z" fill="#141820"/><path d="M0 620 L700 620" stroke="#2a3040" stroke-width="3"/>
+<rect width="700" height="880" fill="url(#l)"/>
+<line x1="350" y1="0" x2="350" y2="270" stroke="#2a2a30" stroke-width="4"/><rect x="336" y="262" width="28" height="22" fill="#6a6e76"/>
+<path d="M350 284 C300 290 290 340 310 370 C322 388 326 400 328 412 L372 412 C374 400 378 388 390 370 C410 340 400 290 350 284 Z" fill="#eef6ff" opacity=".9"/>
+<circle cx="350" cy="340" r="26" fill="#2f6bff" filter="url(#b)"/><circle cx="350" cy="340" r="12" fill="#7fb0ff"/>
+<ellipse cx="350" cy="700" rx="260" ry="40" fill="#fff" opacity=".07"/><path d="M180 620 L230 540 L300 540 L300 620 Z" fill="#0b0e15" opacity=".9"/><rect x="470" y="470" width="90" height="150" fill="#0b0e15" opacity=".9"/>
+<rect width="700" height="880" fill="url(#v)"/><rect width="700" height="880" filter="url(#g)" opacity=".35"/>
+</svg>

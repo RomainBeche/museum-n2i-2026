@@ -4,14 +4,14 @@ import type { CorridorSide, Exhibit, ExhibitEntry } from './types';
 
 /**
  * The years that have a frame, from the most recent memory back in time.
- * Twenty memories, from 2046 back to 2007, the year of the first Nuit de l'Info.
+ * Twenty memories, from 2046 back to 2006.
  * The years were drawn at random once and kept fixed, so the corridor is the
  * same on every visit. A year listed twice has two frames (2007: the first
  * Nuit de l'Info in December, then the first iPhone in January).
  */
 export const YEARS: readonly number[] = [
-  2046, 2045, 2043, 2041, 2040, 2039, 2036, 2034, 2033, 2030, 2025, 2024, 2022, 2020, 2018, 2015,
-  2014, 2012, 2007, 2007,
+  2046, 2045, 2043, 2041, 2040, 2039, 2036, 2034, 2033, 2030, 2025, 2022, 2021, 2016, 2015, 2014,
+  2012, 2007, 2007, 2006,
 ];
 export const FIRST_YEAR = YEARS[0]!;
 export const LAST_YEAR = YEARS[YEARS.length - 1]!;

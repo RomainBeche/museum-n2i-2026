@@ -4,7 +4,7 @@
 > déjà à s’effacer. Ce musée les conserve.
 
 Projet réalisé pour **La Nuit de l’Info 2026**. Un couloir de musée en vue subjective, parcouru en
-faisant défiler la page. On remonte le temps de **2046 à 2007** : 20 tableaux de formats variés, un
+faisant défiler la page. On remonte le temps de **2046 à 2006** : 20 tableaux de formats variés, un
 par année retenue (deux pour 2007), alternés à gauche et à droite et décalés pour qu’aucun ne fasse face à un autre. En
 approchant d’une œuvre, la caméra se tourne doucement vers elle. Un clic l’ouvre en plein écran (image,
 vidéo, page interactive, mini-jeu ou composant sur mesure), avec un cartel d’informations que l’on peut
@@ -126,8 +126,7 @@ tests/e2e/                  Playwright
 
 ## Ajouter ou remplacer une œuvre
 
-Le couloir compte 20 cadres, listés dans `YEARS` (`src/content/collection.ts`) : de 2046 à 2007,
-l’année de la première Nuit de l’Info, les autres années ayant été tirées au hasard une fois pour
+Le couloir compte 20 cadres, listés dans `YEARS` (`src/content/collection.ts`) : de 2046 à 2006, les autres années ayant été tirées au hasard une fois pour
 toutes. Une année peut avoir deux cadres : il suffit de l’écrire deux fois dans `YEARS` (c’est le cas
 de 2007), et ses entrées les remplissent dans l’ordre où elles sont écrites. **Remplacer
 une toile « souvenir à restaurer », c’est ajouter une entrée pour cette année** dans
@@ -271,7 +270,7 @@ npm test           # 78 tests unitaires
 npm run test:e2e   # 10 scénarios Playwright sur le build de production
 ```
 
-- **Unitaires :** données (20 cadres de 2046 à 2007, deux pour 2007, alternance des murs, aucun cadre face à un autre, formats
+- **Unitaires :** données (20 cadres de 2046 à 2006, deux pour 2007, alternance des murs, aucun cadre face à un autre, formats
   variés, cadres au-dessus de la cimaise, remplacement d’une toile, validation), trajectoire de la
   caméra, vitesse de marche plafonnée, plafonniers allumés, store, ouverture/fermeture (position de
   défilement et focus préservés), rendu de chaque type de média et nettoyage, pièce finale et
