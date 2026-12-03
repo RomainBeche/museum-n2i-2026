@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a111f" />
+    <meta
+      name="description"
+      content="Un musée de souvenirs du futur : quarante et une années de réussites humaines, de 2046 à 2006. Projet de la Nuit de l'Info 2026."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Musée des Réussites de l’Humanité — 2046 à 2006</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#visite">Aller à la visite</a>
+    <div class="stage" aria-hidden="true">
+      <div class="stage__canvas" id="corridor-host"></div>
+      <div class="stage__vignette"></div>
+    </div>
+
+    <main id="visite" tabindex="-1">
+      <section class="intro" aria-labelledby="intro-title">
+        <p class="intro__period">2046 — 2006</p>
+        <h1 id="intro-title" class="intro__title">Musée des Réussites de l’Humanité</h1>
+        <p class="intro__premise">
+          Vous revenez de 2046. Le voyage n’a duré qu’un instant, mais vos souvenirs du futur
+          commencent déjà à s’effacer. Ce musée les conserve : des réussites bien réelles, des
+          inventions encore à venir, et les histoires humaines qui les ont rendues possibles.
+        </p>
+        <button type="button" class="button button--primary" data-action="start">
+          Commencer la visite
+        </button>
+        <p class="intro__help" data-help>
+          Faites défiler pour avancer · Entrée pour entrer dans une œuvre · Échap pour revenir
+        </p>
+        <p class="intro__notice" data-notice hidden></p>
+      </section>
+
+      <div class="scroll-track" id="scroll-track"></div>
+      <div class="simple-host" id="simple-host"></div>
+
+      <section class="outro" aria-labelledby="outro-title">
+        <h2 id="outro-title" class="outro__title">Fin de la visite</h2>
+        <p class="outro__text">
+          Vous voici de retour dans le présent. Ces souvenirs vous appartiennent désormais : à vous
+          de les rendre possibles.
+        </p>
+        <button type="button" class="button button--ghost" data-action="restart">
+          Revenir au début
+        </button>
+      </section>
+    </main>
+
+    <div class="hud" id="hud"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

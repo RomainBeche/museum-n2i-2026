@@ -1,0 +1,202 @@
+.exhibit {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: radial-gradient(ellipse at 40% 45%, #1b2742, #070c16 75%);
+  color: var(--cream);
+  opacity: 0;
+  transition: opacity var(--fade) var(--ease);
+  overflow: hidden;
+}
+.exhibit::backdrop {
+  background: transparent;
+}
+.exhibit.is-visible {
+  opacity: 1;
+}
+
+.exhibit__stage {
+  position: absolute;
+  inset: 0;
+  right: min(26rem, 38vw);
+  display: grid;
+  place-items: center;
+  padding: 5rem 2rem 2rem;
+  transition: right var(--fade) var(--ease);
+}
+.exhibit--info-hidden .exhibit__stage {
+  right: 0;
+}
+
+.exhibit__cover,
+.exhibit__media > img,
+.exhibit__media > video {
+  max-width: 100%;
+  max-height: calc(100dvh - 7rem);
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 10px #b38a45,
+    0 0 0 12px #e3c27f,
+    var(--shadow);
+}
+.exhibit__cover {
+  position: absolute;
+  max-width: min(80%, 40rem);
+  transition: opacity var(--fade) var(--ease);
+}
+.is-ready .exhibit__cover {
+  opacity: 0;
+}
+.exhibit__media {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity var(--fade) var(--ease);
+}
+.is-ready .exhibit__media {
+  opacity: 1;
+}
+.exhibit__media > img {
+  height: auto;
+  object-fit: contain;
+}
+.exhibit__media > video {
+  width: min(100%, 60rem);
+  background: #000;
+}
+.media-frame {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: #0f1a2e;
+}
+.media-module {
+  display: grid;
+  width: 100%;
+  max-height: 100%;
+  overflow: auto;
+}
+.media-status {
+  text-align: center;
+  color: var(--cream-dim);
+}
+
+.exhibit__toolbar {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  left: max(1rem, env(safe-area-inset-left));
+  z-index: 2;
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Museum placard */
+.placard {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(26rem, 38vw);
+  padding: 4.5rem 2rem 2rem;
+  overflow-y: auto;
+  border-left: 1px solid var(--hairline);
+  background: linear-gradient(180deg, rgb(15 26 46 / 0.88), rgb(10 17 31 / 0.94));
+  backdrop-filter: blur(14px);
+  box-shadow: -20px 0 60px rgb(0 0 0 / 0.35);
+}
+.placard[hidden] {
+  display: none;
+}
+.placard__year {
+  margin: 0;
+  font: 600 2.4rem/1 var(--font-display);
+  color: var(--accent);
+}
+.placard__title {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 1.7rem;
+  outline: none;
+}
+.placard__kind {
+  margin: 0 0 1.25rem;
+  color: var(--cream-dim);
+  font-style: italic;
+  font-family: var(--font-display);
+}
+.placard__short,
+.placard__extended {
+  margin: 0 0 1rem;
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+.placard__why {
+  margin: 1.5rem 0;
+  padding: 1rem 1.2rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: rgb(214 173 98 / 0.08);
+}
+.placard__why h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+  color: var(--gold-bright);
+}
+.placard__why p {
+  margin: 0;
+  line-height: 1.6;
+}
+.placard__why[hidden],
+.placard__extended[hidden] {
+  display: none;
+}
+.placard__keys {
+  margin: 1.25rem 0 0;
+  color: var(--cream-dim);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 767px) {
+  .exhibit__stage {
+    right: 0;
+    bottom: 45dvh;
+    padding: 4.5rem 1rem 1rem;
+    transition: bottom var(--fade) var(--ease);
+  }
+  .exhibit--info-hidden .exhibit__stage {
+    bottom: 0;
+  }
+  .exhibit__cover,
+  .exhibit__media > img,
+  .exhibit__media > video {
+    max-height: 100%;
+    box-shadow:
+      0 0 0 6px #b38a45,
+      var(--shadow);
+  }
+  .placard {
+    top: auto;
+    left: 0;
+    width: auto;
+    max-height: 45dvh;
+    padding: 1.25rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+    border-left: 0;
+    border-top: 1px solid var(--hairline);
+    border-radius: 20px 20px 0 0;
+  }
+  .placard__year {
+    font-size: 1.8rem;
+  }
+  .placard__title {
+    font-size: 1.35rem;
+  }
+  .placard__keys {
+    display: none;
+  }
+}

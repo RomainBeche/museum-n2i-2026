@@ -1,0 +1,254 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scrollbar-gutter: stable;
+  background: var(--midnight);
+  color: var(--cream);
+  font-family: var(--font-ui);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+html.is-scroll-locked {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 560;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold-bright);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 50;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--ink);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+/* Buttons */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.55rem 1.3rem;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: rgb(214 173 98 / 0.12);
+  color: var(--cream);
+  font: 500 1rem/1.2 var(--font-ui);
+  cursor: pointer;
+  transition:
+    background 200ms,
+    border-color 200ms,
+    transform 200ms;
+}
+.button:hover {
+  background: rgb(214 173 98 / 0.26);
+}
+.button--primary {
+  background: linear-gradient(180deg, #e7bf73, #c99a4b);
+  color: #1d150b;
+  border-color: #f1cf8a;
+  font-weight: 650;
+  box-shadow: 0 8px 30px rgb(233 183 101 / 0.3);
+}
+.button--primary:hover {
+  background: linear-gradient(180deg, #f1cf8a, #d6ad62);
+}
+.button--ghost {
+  background: var(--glass);
+  border-color: var(--hairline);
+  backdrop-filter: blur(8px);
+}
+.button--round {
+  width: 44px;
+  padding: 0;
+  font-size: 1.6rem;
+  line-height: 1;
+  background: var(--glass);
+  border-color: var(--hairline);
+  backdrop-filter: blur(8px);
+}
+
+/* The 3D stage sits behind the document. */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: none;
+}
+.corridor-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.stage__canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 900ms var(--ease);
+}
+.corridor-ready .stage__canvas {
+  opacity: 1;
+}
+.stage__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 70% at 50% 48%, transparent 55%, rgb(3 6 12 / 0.65) 100%),
+    linear-gradient(
+      180deg,
+      rgb(3 6 12 / 0.25),
+      transparent 18%,
+      transparent 82%,
+      rgb(3 6 12 / 0.35)
+    );
+}
+.corridor-hidden .stage {
+  visibility: hidden;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  outline: none;
+}
+
+/* Intro and outro */
+.intro,
+.outro {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.6);
+}
+.intro__period {
+  margin: 0;
+  color: var(--gold);
+  letter-spacing: 0.3em;
+  font-size: 0.9rem;
+}
+.intro__title {
+  margin: 0;
+  font-size: clamp(2.2rem, 5.5vw, 4rem);
+}
+.intro__premise,
+.outro__text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  line-height: 1.6;
+  color: var(--cream);
+}
+.intro__help {
+  margin: 0;
+  color: var(--cream-dim);
+  font-size: 0.9rem;
+}
+.intro__notice {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--glass);
+}
+.outro__title {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+}
+
+/* Corridor mode: the document is only a scroll track under fixed layers. */
+[data-mode='corridor'] .stage {
+  display: block;
+}
+[data-mode='corridor'] .simple-host {
+  display: none;
+}
+/* Let clicks through the scroll track to the paintings on the canvas. */
+[data-mode='corridor'] main {
+  pointer-events: none;
+}
+[data-mode='corridor'] .intro,
+[data-mode='corridor'] .outro {
+  pointer-events: auto;
+}
+[data-mode='corridor'] .intro,
+[data-mode='corridor'] .outro {
+  position: fixed;
+  left: 50%;
+  translate: -50% 0;
+  width: min(92vw, 40rem);
+}
+[data-mode='corridor'] .intro {
+  top: 50%;
+  translate: -50% -50%;
+  padding: 2.5rem 2rem;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at center, rgb(10 17 31 / 0.82), rgb(10 17 31 / 0) 72%);
+  opacity: var(--intro-opacity, 1);
+}
+[data-mode='corridor'][data-intro-gone] .intro {
+  visibility: hidden;
+}
+[data-mode='corridor'] .outro {
+  bottom: 12vh;
+  padding: 2rem;
+  border: 1px solid var(--hairline);
+  border-radius: 24px;
+  background: rgb(10 17 31 / 0.78);
+  backdrop-filter: blur(10px);
+  opacity: var(--outro-opacity, 0);
+  visibility: hidden;
+}
+[data-mode='corridor'][data-outro-shown] .outro {
+  visibility: visible;
+}
+[data-mode='simple'] .scroll-track {
+  display: none;
+}

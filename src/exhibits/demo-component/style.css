@@ -1,0 +1,73 @@
+.constellation {
+  display: grid;
+  gap: 1.25rem;
+  width: min(100%, 56rem);
+  margin: auto;
+  color: var(--cream, #f3e9d2);
+  text-align: center;
+}
+.constellation__intro {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+.constellation__sky {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 50% 120%, rgb(233 183 101 / 0.25), transparent 60%),
+    linear-gradient(#0b1428, #18264a);
+  overflow: hidden;
+}
+.constellation__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.constellation__lines polyline {
+  fill: none;
+  stroke: rgb(243 233 210 / 0.18);
+  stroke-width: 0.3;
+  stroke-dasharray: 1 1.5;
+}
+.constellation__star {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 244 214 / 0.5) 0 12%, transparent 45%);
+  cursor: pointer;
+  transition:
+    background 600ms ease,
+    transform 600ms ease;
+  animation: constellation-fade 5s ease-in-out infinite alternate;
+}
+.constellation__star.is-lit {
+  background: radial-gradient(circle, #fff7de 0 14%, rgb(255 214 140 / 0.65) 28%, transparent 62%);
+  transform: scale(1.35);
+  animation: none;
+}
+.constellation--still .constellation__star {
+  animation: none;
+  transition: none;
+}
+@keyframes constellation-fade {
+  to {
+    opacity: 0.35;
+  }
+}
+.constellation__fragment {
+  min-height: 4.5em;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 2.2vw, 1.4rem);
+  font-style: italic;
+  line-height: 1.5;
+}
+.constellation__fragment p {
+  margin: 0;
+}
