@@ -35,6 +35,24 @@ describe('keyboard shortcuts', () => {
     unbind();
   });
 
+  it('Entrée opens the door at the end of the corridor', () => {
+    const { actions, unbind } = setup({ atDoor: true });
+    press('Enter');
+    expect(actions.enterFocused).toHaveBeenCalledOnce();
+    unbind();
+  });
+
+  it('stays out of the way in the mirror and in the dark room', () => {
+    for (const state of [{ mirror: true }, { doorOpen: true, atDoor: true }]) {
+      const { actions, unbind } = setup(state);
+      press('ArrowRight');
+      press('Enter');
+      expect(actions.next).not.toHaveBeenCalled();
+      expect(actions.enterFocused).not.toHaveBeenCalled();
+      unbind();
+    }
+  });
+
   it('leaves Entrée to buttons and keys to text fields', () => {
     const { actions, unbind } = setup({ focusId: collection[0]!.id, canEnter: true });
     const button = document.createElement('button');
@@ -67,7 +85,7 @@ describe('year rail', () => {
     createHud(document.getElementById('hud')!, store, collection, {
       goTo,
       enterFocused: vi.fn(),
-      toggleMode: vi.fn(),
+      step: vi.fn(),
     });
     const buttons = [...document.querySelectorAll<HTMLButtonElement>('.rail__button')];
     return { store, goTo, buttons };
@@ -75,7 +93,7 @@ describe('year rail', () => {
 
   it('lists every year with an accessible label', () => {
     const { buttons } = rail();
-    expect(buttons).toHaveLength(41);
+    expect(buttons).toHaveLength(20);
     expect(buttons[0]!.getAttribute('aria-label')).toBe(
       '2046 — Les archives d’un avenir désirable',
     );
@@ -89,8 +107,8 @@ describe('year rail', () => {
     press('ArrowDown', buttons[0]!);
     expect(document.activeElement).toBe(buttons[1]);
     press('End', buttons[1]!);
-    expect(document.activeElement).toBe(buttons[40]);
-    expect(buttons.filter((b) => b.tabIndex === 0)).toEqual([buttons[40]]);
+    expect(document.activeElement).toBe(buttons[19]);
+    expect(buttons.filter((b) => b.tabIndex === 0)).toEqual([buttons[19]]);
   });
 
   it('marks the current artwork and navigates on click', () => {

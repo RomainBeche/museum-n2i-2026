@@ -4,14 +4,16 @@ import type { AppState, Store } from '../state/store';
 
 export interface HudActions {
   goTo(index: number): void;
+  /** Previous (−1) or next (+1) artwork. */
+  step(delta: -1 | 1): void;
+  /** Opens the artwork in view, or the door at the end. */
   enterFocused(trigger: HTMLElement): void;
-  toggleMode(): void;
 }
 
 /**
  * Heads-up display: the year rail (one Tab stop, arrows inside), previous /
- * next buttons, the mode switch, the « Entrer dans l'œuvre » hint and a polite
- * live region announcing the artwork in view.
+ * next buttons, the « Entrer dans l'œuvre » / « Ouvrir la porte » hint, the
+ * mirror's caption and a polite live region announcing the artwork in view.
  */
 export function createHud(
   root: HTMLElement,
@@ -41,18 +43,21 @@ export function createHud(
       <button type="button" class="button button--round" data-action="next" aria-label="${copy.next}">
         <span aria-hidden="true">›</span>
       </button>
-      <button type="button" class="button button--ghost" data-action="mode"></button>
     </div>
     <button type="button" class="hint" data-action="enter" hidden>
-      <span class="hint__text">${copy.enterHint}</span>
-      <kbd class="hint__key">${copy.enterHintKey}</kbd>
+      <span class="hint__text" data-hint-text>${copy.enterHint}</span>
     </button>
+    <div class="mirror-caption" data-mirror-caption hidden>
+      <p class="mirror-caption__text">${copy.mirrorCaption}</p>
+      <p class="mirror-caption__exit">${copy.mirrorExit}</p>
+    </div>
     <p class="visually-hidden" role="status" aria-live="polite" data-live></p>
   `;
 
   const buttons = [...root.querySelectorAll<HTMLButtonElement>('.rail__button')];
   const hint = root.querySelector<HTMLButtonElement>('[data-action="enter"]')!;
-  const modeButton = root.querySelector<HTMLButtonElement>('[data-action="mode"]')!;
+  const hintText = root.querySelector<HTMLElement>('[data-hint-text]')!;
+  const mirrorCaption = root.querySelector<HTMLElement>('[data-mirror-caption]')!;
   const live = root.querySelector<HTMLParagraphElement>('[data-live]')!;
   let rovingIndex = 0;
 
@@ -71,16 +76,12 @@ export function createHud(
       actions.goTo(Number(index));
       return;
     }
-    const current = store.get().currentIndex;
     switch (target.dataset.action) {
       case 'previous':
-        actions.goTo(Math.max(0, current - 1));
+        actions.step(-1);
         break;
       case 'next':
-        actions.goTo(Math.min(exhibits.length - 1, current + 1));
-        break;
-      case 'mode':
-        actions.toggleMode();
+        actions.step(1);
         break;
       case 'enter':
         actions.enterFocused(target);
@@ -116,15 +117,15 @@ export function createHud(
       });
       if (!root.contains(document.activeElement)) setRoving(state.currentIndex);
     }
-    hint.hidden = !(state.mode === 'corridor' && state.canEnter && !state.openId);
+    const door = state.atDoor && !state.doorOpen;
+    hint.hidden = !((state.canEnter || door) && !state.openId && !state.mirror);
+    hintText.textContent = door ? copy.doorHint : copy.enterHint;
     const focused = exhibits.find((e) => e.id === state.focusId);
-    if (focused) hint.setAttribute('aria-label', copy.enterLabel(focused.year, focused.title));
-    modeButton.textContent =
-      state.mode === 'corridor' ? copy.switchToSimple : copy.switchToCorridor;
-    modeButton.setAttribute(
-      'aria-label',
-      state.mode === 'corridor' ? copy.switchToSimpleLabel : copy.switchToCorridorLabel,
-    );
+    if (door) hint.setAttribute('aria-label', copy.doorLabel);
+    else if (focused) hint.setAttribute('aria-label', copy.enterLabel(focused.year, focused.title));
+    mirrorCaption.hidden = !state.mirror;
+    if (state.mirror && !previous?.mirror) live.textContent = copy.mirrorCaption;
+    document.documentElement.toggleAttribute('data-mirror', state.mirror);
 
     // Announce the artwork in view, without chattering while scrolling past.
     const inView = state.canEnter ? state.focusId : null;

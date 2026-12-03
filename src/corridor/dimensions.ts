@@ -1,34 +1,37 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
+import { HALL } from '../content/layout';
 import type { Exhibit } from '../content/types';
 
 /** Corridor dimensions, in metres. */
 export const CORRIDOR = {
-  width: 4.4,
-  height: 3.2,
-  eyeHeight: 1.6,
+  ...HALL,
   /** Space behind the entrance. */
   back: 3,
-  /** Metres between the doorway and the end of the timeline. */
+  /** Metres between the end of the walk and the wooden door. */
   doorwayGap: 3,
 } as const;
 
-/** Layout of one exhibit, in the exhibit's local frame: origin on the wall at
- * floor level, +x is the visitor's right when facing it, +z points into the corridor. */
+/** Constant parts of an exhibit, in its local frame: origin on the wall at floor
+ * level, +x is the visitor's right when facing it, +z points into the corridor. */
 export const EXHIBIT = {
-  paintingWidth: 1.0,
-  paintingHeight: 1.25,
-  centerY: 1.6,
-  frameBorder: 0.1,
-  frameDepth: 0.04,
-  lampY: 2.36,
   lampZ: 0.2,
-  labelX: 0.86,
-  labelY: 1.28,
   labelWidth: 0.34,
   labelHeight: 0.17,
-  /** Distance from the wall when zoomed in, just before the full-screen view. */
-  zoomDistance: 0.78,
+  labelY: 1.3,
 } as const;
+
+/** Where the lamp and the label go for this painting's size. */
+export function exhibitParts(exhibit: Exhibit) {
+  const { width, height, centerY } = exhibit.corridor.frame;
+  const border = HALL.frameBorder;
+  return {
+    lampY: centerY + height / 2 + border + 0.1,
+    /** Hood length follows the painting width. */
+    lampScale: Math.min(1.5, Math.max(0.6, width)),
+    labelX: width / 2 + border + 0.12 + EXHIBIT.labelWidth / 2,
+    labelY: Math.max(EXHIBIT.labelY, HALL.railTop + 0.25),
+  };
+}
 
 const up = new Vector3(0, 1, 0);
 

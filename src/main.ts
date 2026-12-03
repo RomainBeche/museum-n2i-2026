@@ -3,18 +3,16 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/hud.css';
 import './styles/exhibit.css';
-import './styles/simple.css';
 
 import { copy } from './content/copy';
 import { collection, entries } from './content/exhibits';
 import { validateEntries } from './content/validate';
 import { buildTimeline } from './navigation/timeline';
-import { createAppStore, type VisitMode as ModeName } from './state/store';
-import { mountCorridorMode } from './modes/corridorMode';
-import { mountSimpleMode } from './modes/simpleMode';
-import type { VisitMode } from './modes/types';
+import { createAppStore } from './state/store';
+import { mountCorridorMode, type CorridorVisit } from './modes/corridorMode';
 import { createExhibitFlow } from './ui/exhibitFlow';
 import { createExhibitView } from './ui/ExhibitView';
+import { createFinalRoom } from './ui/FinalRoom';
 import { createHud } from './ui/Hud';
 import { bindKeyboard } from './ui/keyboard';
 import { onReducedMotionChange, prefersReducedMotion } from './utils/motion';
@@ -24,100 +22,76 @@ if (import.meta.env.DEV) {
   if (problems.length) console.warn('Exhibit data problems:\n' + problems.join('\n'));
 }
 
-function webglAvailable(): boolean {
-  try {
-    return !!document.createElement('canvas').getContext('webgl2');
-  } catch {
-    return false;
-  }
-}
-
-/** Small screens, touch tablets and devices without WebGL get the simplified tour. */
-function preferredMode(): ModeName {
-  const small = window.matchMedia('(max-width: 767px)').matches;
-  const touchTablet = window.matchMedia('(pointer: coarse) and (max-width: 1023px)').matches;
-  return small || touchTablet || !webglAvailable() ? 'simple' : 'corridor';
-}
-
-const html = document.documentElement;
 const corridorHost = document.getElementById('corridor-host')!;
 const track = document.getElementById('scroll-track')!;
-const simpleHost = document.getElementById('simple-host')!;
-const notice = document.querySelector<HTMLParagraphElement>('[data-notice]')!;
-const help = document.querySelector<HTMLParagraphElement>('[data-help]')!;
+const visite = document.getElementById('visite')!;
 
 const timeline = buildTimeline(collection);
-const store = createAppStore({ mode: preferredMode(), reducedMotion: prefersReducedMotion() });
+const store = createAppStore({ reducedMotion: prefersReducedMotion() });
 onReducedMotionChange((reducedMotion) => store.set({ reducedMotion }));
 
 const view = createExhibitView(store, () => void flow.close());
 const flow = createExhibitFlow(store, view, collection);
 const openExhibit = (id: string, trigger: HTMLElement | null) => void flow.open(id, trigger);
 
-let mode: VisitMode | null = null;
-let switching = false;
+let visit: CorridorVisit | null = null;
 
-async function mount(name: ModeName, startIndex: number | null) {
-  mode?.dispose();
-  mode = null;
-  flow.setStage(null);
-  html.dataset.mode = name;
-  help.textContent = name === 'corridor' ? copy.introHelp : copy.introHelpSimple;
+const finalRoom = createFinalRoom(store, collection.length, {
+  restart() {
+    finalRoom.hide();
+    void visit?.restart().then(() => visite.focus({ preventScroll: true }));
+  },
+  back() {
+    finalRoom.hide();
+    void visit?.closeDoor();
+    visite.focus({ preventScroll: true });
+  },
+});
 
-  if (name === 'corridor') {
-    // A fresh canvas each time: a disposed WebGL context is never reused.
-    corridorHost.replaceChildren();
-    const canvas = document.createElement('canvas');
-    canvas.className = 'corridor-canvas';
-    corridorHost.append(canvas);
-    try {
-      mode = await mountCorridorMode({ canvas, track }, store, timeline, openExhibit);
-    } catch (error) {
-      console.warn('3D corridor unavailable, falling back to the simplified tour', error);
-      notice.textContent = copy.webglUnavailable;
-      notice.hidden = false;
-      corridorHost.replaceChildren();
-      return mount('simple', startIndex);
-    }
-  } else {
-    corridorHost.replaceChildren();
-    mode = mountSimpleMode(simpleHost, store, collection, openExhibit);
-  }
-  store.set({ mode: name });
-  flow.setStage(mode.stage);
-  // Land on the same artwork without a long animated scroll.
-  if (startIndex !== null) mode.goTo(startIndex, true);
+async function openDoor() {
+  if (await visit?.openDoor()) finalRoom.show();
+}
+
+/** Entrée and the hint button: open the artwork in view, or the door at the end. */
+function enter(trigger: HTMLElement | null) {
+  const { atDoor, focusId } = store.get();
+  if (atDoor) void openDoor();
+  else if (focusId) openExhibit(focusId, trigger);
 }
 
 createHud(document.getElementById('hud')!, store, collection, {
-  goTo: (index) => mode?.goTo(index),
-  enterFocused: (trigger) => {
-    const id = store.get().focusId;
-    if (id) openExhibit(id, trigger);
-  },
-  toggleMode: async () => {
-    if (switching || store.get().openId) return;
-    switching = true;
-    const index = store.get().currentIndex;
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    await mount(store.get().mode === 'corridor' ? 'simple' : 'corridor', index);
-    switching = false;
-  },
+  goTo: (index) => visit?.goTo(index),
+  step: (delta) => visit?.step(delta),
+  enterFocused: enter,
 });
 
 bindKeyboard(store, {
-  previous: () => mode?.goTo(Math.max(0, store.get().currentIndex - 1)),
-  next: () => mode?.goTo(Math.min(collection.length - 1, store.get().currentIndex + 1)),
-  enterFocused: () => {
-    const id = store.get().focusId;
-    if (id) openExhibit(id, document.activeElement as HTMLElement | null);
-  },
+  previous: () => visit?.step(-1),
+  next: () => visit?.step(1),
+  enterFocused: () => enter(document.activeElement as HTMLElement | null),
 });
 
-document.querySelector('[data-action="start"]')!.addEventListener('click', () => mode?.goTo(0));
-document.querySelector('[data-action="restart"]')!.addEventListener('click', () => {
-  window.scrollTo({ top: 0, behavior: store.get().reducedMotion ? 'instant' : 'smooth' });
-  document.getElementById('visite')!.focus({ preventScroll: true });
-});
+document.querySelector('[data-action="start"]')!.addEventListener('click', () => visit?.goTo(0));
 
-void mount(store.get().mode, null);
+async function start() {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'corridor-canvas';
+  corridorHost.append(canvas);
+  try {
+    visit = await mountCorridorMode({ canvas, track }, store, timeline, {
+      openExhibit,
+      onDoor: () => void openDoor(),
+    });
+    flow.setStage(visit.stage);
+  } catch (error) {
+    // The corridor is the museum: without WebGL, say so plainly.
+    console.warn('3D corridor unavailable', error);
+    corridorHost.replaceChildren();
+    document.documentElement.classList.add('no-webgl');
+    const notice = document.querySelector<HTMLParagraphElement>('[data-notice]')!;
+    notice.textContent = copy.webglUnavailable;
+    notice.hidden = false;
+  }
+}
+
+void start();

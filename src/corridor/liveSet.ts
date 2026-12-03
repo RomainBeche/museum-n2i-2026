@@ -1,4 +1,5 @@
 import {
+  CanvasTexture,
   Color,
   Group,
   Matrix4,
@@ -6,16 +7,44 @@ import {
   MeshStandardMaterial,
   PlaneGeometry,
   SRGBColorSpace,
-  TextureLoader,
   type Texture,
 } from 'three';
 import type { Exhibit } from '../content/types';
-import { EXHIBIT } from './dimensions';
+import { EXHIBIT, exhibitParts } from './dimensions';
 import { labelTexture } from './textures';
 
 /** How far behind and ahead of the camera paintings and labels are kept live. */
-const BEHIND = 7;
-const AHEAD = 32;
+const BEHIND = 8;
+const AHEAD = 26;
+
+/** Largest side of a painting texture, in pixels. */
+const MAX_TEXTURE_SIZE = 2048;
+
+/**
+ * Loads a cover into a canvas texture. The image comes from a private copy (a
+ * blob URL never shown in the page) and is drawn at an explicit size. Safari
+ * otherwise renders an SVG that is also on screen (in the exhibit view) at that
+ * on-screen size, which left part of the painting empty.
+ */
+async function loadCover(src: string): Promise<CanvasTexture> {
+  const blob = await (await fetch(src)).blob();
+  const url = URL.createObjectURL(blob);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const width = image.naturalWidth || 1024;
+    const height = image.naturalHeight || 1024;
+    const scale = Math.min(1, MAX_TEXTURE_SIZE / Math.max(width, height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return new CanvasTexture(canvas);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 
 interface Live {
   group: Group;
@@ -37,9 +66,9 @@ export function createLiveSet(
 ) {
   const root = new Group();
   const live = new Map<number, Live>();
-  const paintingGeometry = new PlaneGeometry(EXHIBIT.paintingWidth, EXHIBIT.paintingHeight);
+  // A unit plane, scaled to each painting's size.
+  const paintingGeometry = new PlaneGeometry(1, 1);
   const labelGeometry = new PlaneGeometry(EXHIBIT.labelWidth, EXHIBIT.labelHeight);
-  const loader = new TextureLoader();
   let fontsReady: Promise<unknown> = Promise.resolve();
   if (typeof document !== 'undefined' && document.fonts) {
     fontsReady = document.fonts.load('600 64px "Fraunces Variable"').catch(() => undefined);
@@ -57,30 +86,35 @@ export function createLiveSet(
       emissive: new Color(0xffffff),
       emissiveIntensity: 0,
     });
+    const { width, height, centerY } = exhibit.corridor.frame;
     const painting = new Mesh(paintingGeometry, paintingMaterial);
-    painting.position.set(0, EXHIBIT.centerY, 0.012);
+    painting.position.set(0, centerY, 0.012);
+    painting.scale.set(width, height, 1);
     painting.userData.exhibitIndex = index;
     group.add(painting);
 
     const labelMaterial = new MeshStandardMaterial({ color: 0xefe5cf, roughness: 0.9 });
     const label = new Mesh(labelGeometry, labelMaterial);
-    label.position.set(EXHIBIT.labelX, EXHIBIT.labelY, 0.0135);
+    const parts = exhibitParts(exhibit);
+    label.position.set(parts.labelX, parts.labelY, 0.0135);
     group.add(label);
 
     const entry: Live = { group, painting, label, textures: [], disposed: false };
 
-    loader.load(exhibit.cover.src, (texture) => {
-      if (entry.disposed) return texture.dispose();
-      texture.colorSpace = SRGBColorSpace;
-      texture.anisotropy = maxAnisotropy;
-      entry.textures.push(texture);
-      paintingMaterial.map = texture;
-      paintingMaterial.emissiveMap = texture;
-      // A faint self-glow keeps paintings readable between the lamps.
-      paintingMaterial.emissiveIntensity = 0.14;
-      paintingMaterial.color.set(0xffffff);
-      paintingMaterial.needsUpdate = true;
-    });
+    void loadCover(exhibit.cover.src)
+      .then((texture) => {
+        if (entry.disposed) return texture.dispose();
+        texture.colorSpace = SRGBColorSpace;
+        texture.anisotropy = maxAnisotropy;
+        entry.textures.push(texture);
+        paintingMaterial.map = texture;
+        paintingMaterial.emissiveMap = texture;
+        // A faint self-glow keeps paintings readable between the lamps.
+        paintingMaterial.emissiveIntensity = 0.14;
+        paintingMaterial.color.set(0xffffff);
+        paintingMaterial.needsUpdate = true;
+      })
+      .catch((error: unknown) => console.warn('Painting unavailable', exhibit.cover.src, error));
 
     void fontsReady.then(() => {
       if (entry.disposed) return;
@@ -123,7 +157,8 @@ export function createLiveSet(
       const entry = live.get(index);
       if (!entry) return;
       const s = 1 + 0.03 * value;
-      entry.painting.scale.set(s, s, 1);
+      const { width, height } = exhibits[index]!.corridor.frame;
+      entry.painting.scale.set(width * s, height * s, 1);
       entry.painting.position.z = 0.012 + 0.03 * value;
     },
     paintings: () => [...live.values()].map((entry) => entry.painting),

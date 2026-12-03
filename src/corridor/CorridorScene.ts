@@ -1,7 +1,7 @@
 import {
   ACESFilmicToneMapping,
   Color,
-  FogExp2,
+  Fog,
   HemisphereLight,
   Object3D,
   PMREMGenerator,
@@ -11,7 +11,6 @@ import {
   Scene,
   SpotLight,
   Vector2,
-  Vector3,
   WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -20,19 +19,24 @@ import type { CameraPose, Timeline } from '../navigation/timeline';
 import { yawFor } from '../navigation/timeline';
 import { clamp, damp, easeInOutCubic, lerp } from '../utils/motion';
 import { buildArchitecture } from './architecture';
-import { CORRIDOR, EXHIBIT } from './dimensions';
+import { createCeilingLights } from './ceiling';
+import { CORRIDOR } from './dimensions';
+import { createDoor } from './door';
 import { createDust } from './dust';
 import { buildFrames } from './frames';
 import { createLiveSet } from './liveSet';
+import { createMirror } from './mirror';
 
 export interface CorridorOptions {
   canvas: HTMLCanvasElement;
   timeline: Timeline;
-  /** Current scroll position in timeline units. */
-  getUnits: () => number;
+  /** Called once per frame: advances the visitor's pace, returns the camera position in timeline units. */
+  advance: (dt: number) => number;
   reducedMotion: boolean;
   /** A painting was clicked; `focused` tells whether it is the one being faced. */
   onPick: (exhibit: Exhibit, focused: boolean) => void;
+  /** The door at the end was clicked. */
+  onDoor: () => void;
 }
 
 export interface Corridor {
@@ -43,6 +47,15 @@ export interface Corridor {
   zoomTo(id: string): Promise<void>;
   /** Camera glides back from the painting to the visitor's place in the corridor. */
   zoomBack(): Promise<void>;
+  /** The door swings open and the camera steps through into the dark room. */
+  openDoor(): Promise<void>;
+  /** The camera steps back into the corridor and the door swings shut. */
+  closeDoor(): Promise<void>;
+  /** Shuts the door at once and hands the camera back to the visit. */
+  resetDoor(): void;
+  /** The camera turns around to face the hidden mirror. */
+  lookInMirror(): Promise<void>;
+  leaveMirror(): Promise<void>;
   /** For diagnostics and tests. */
   stats(): { liveFrames: number; drawCalls: number };
   dispose(): void;
@@ -50,15 +63,20 @@ export interface Corridor {
 
 const LIGHT_POOL_SIZE = 4;
 const SPOT_INTENSITY = 9;
-const SPOT_FADE_DISTANCE = 13;
+const SPOT_FADE_DISTANCE = 15;
+const FOG_COLOR = 0x05080f;
 const ZOOM_MS = 900;
 const ZOOM_BACK_MS = 700;
+const DOOR_WALK_MS = 1500;
+const MIRROR_TURN_MS = 2200;
+const MIRROR_BACK_MS = 1600;
 
 interface Shot {
   x: number;
   y: number;
   distance: number;
   yaw: number;
+  pitch: number;
 }
 
 export function createCorridor(options: CorridorOptions): Corridor {
@@ -77,16 +95,17 @@ export function createCorridor(options: CorridorOptions): Corridor {
   renderer.toneMappingExposure = 1.3;
 
   const scene = new Scene();
-  scene.background = new Color(0x0a111f);
-  scene.fog = new FogExp2(0x0a111f, 0.042);
+  scene.background = new Color(FOG_COLOR);
+  // The next two paintings stay clear; from the third on, the corridor sinks into the dark.
+  scene.fog = new Fog(FOG_COLOR, 12, 22);
 
   const pmrem = new PMREMGenerator(renderer);
   const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
   scene.environment = environment;
-  scene.environmentIntensity = 0.22;
+  scene.environmentIntensity = 0.2;
 
-  scene.add(new HemisphereLight(0x7286c0, 0x4a2e1a, 2.1));
+  scene.add(new HemisphereLight(0x7286c0, 0x4a2e1a, 1.6));
 
   const camera = new PerspectiveCamera(55, 1, 0.08, 240);
   camera.rotation.order = 'YXZ';
@@ -97,6 +116,12 @@ export function createCorridor(options: CorridorOptions): Corridor {
   scene.add(frames.group);
   const liveSet = createLiveSet(exhibits, frames.world, renderer.capabilities.getMaxAnisotropy());
   scene.add(liveSet.root);
+  const ceiling = createCeilingLights(timeline.endDistance);
+  scene.add(ceiling.group);
+  const door = createDoor(timeline.endDistance);
+  scene.add(door.group);
+  const mirror = createMirror(camera);
+  scene.add(mirror.group);
   const dust = createDust();
   scene.add(dust.points);
 
@@ -109,48 +134,64 @@ export function createCorridor(options: CorridorOptions): Corridor {
     scene.add(spot, target);
     return { spot, target, index: -1 };
   });
-  const lampPosition = new Vector3(0, EXHIBIT.lampY - 0.05, EXHIBIT.lampZ + 0.05);
-  const paintingCenter = new Vector3(0, EXHIBIT.centerY - 0.1, 0);
 
   // ---- Camera state -------------------------------------------------------
-  const current: Shot = { x: 0, y: CORRIDOR.eyeHeight, distance: 0, yaw: 0 };
-  let targetPose: CameraPose = timeline.poseAt(options.getUnits());
-  Object.assign(current, { x: targetPose.x, distance: targetPose.distance, yaw: targetPose.yaw });
+  let pose: CameraPose = timeline.poseAt(0);
+  const poseShot = (): Shot => ({
+    x: pose.x,
+    y: CORRIDOR.eyeHeight,
+    distance: pose.distance,
+    yaw: pose.yaw,
+    pitch: pose.pitch,
+  });
+  const current: Shot = poseShot();
   const emphasis = new Float32Array(exhibits.length);
   const indexById = new Map(exhibits.map((e, i) => [e.id, i]));
 
-  let animation: {
+  /** A scripted camera move (zoom, door, mirror). */
+  let motion: {
     from: Shot;
     to: () => Shot;
     start: number;
     duration: number;
     focusIndex: number;
+    /** Stay on the final shot instead of returning to the visit. */
+    hold: boolean;
     resolve: () => void;
   } | null = null;
-  let zoomedIndex = -1;
+  /** A shot the camera stays on until released. */
+  let held: { shot: () => Shot; focusIndex: number } | null = null;
 
   const applyCamera = () => {
     camera.position.set(current.x, current.y, -current.distance);
-    camera.rotation.set(0, current.yaw, 0);
+    camera.rotation.set(current.pitch, current.yaw, 0);
   };
 
+  /** Close enough that the painting fills the view, whatever its format. */
   const zoomShot = (index: number): Shot => {
     const exhibit = exhibits[index]!;
+    const { width, height, centerY } = exhibit.corridor.frame;
+    const tan = Math.tan((camera.fov * Math.PI) / 360);
+    const fit = Math.max(height, width / camera.aspect) / (2 * tan);
     const side = exhibit.corridor.side === 'left' ? -1 : 1;
     return {
-      x: side * (CORRIDOR.width / 2 - EXHIBIT.zoomDistance),
-      y: EXHIBIT.centerY,
+      x: side * (CORRIDOR.width / 2 - fit),
+      y: centerY,
       distance: exhibit.corridor.distance,
       yaw: yawFor(exhibit),
+      pitch: 0,
     };
   };
-  const poseShot = (): Shot => {
-    const pose = timeline.poseAt(options.getUnits());
-    return { x: pose.x, y: CORRIDOR.eyeHeight, distance: pose.distance, yaw: pose.yaw };
-  };
+  const throughDoorShot = (): Shot => ({
+    x: 0,
+    y: CORRIDOR.eyeHeight,
+    distance: -door.doorZ + 1.3,
+    yaw: 0,
+    pitch: 0,
+  });
 
   // ---- Lights and emphasis ------------------------------------------------
-  const updateLights = () => {
+  const updateSpots = () => {
     const nearest = exhibits
       .map((e, i) => ({ i, gap: Math.abs(e.corridor.distance - current.distance - 2) }))
       .sort((a, b) => a.gap - b.gap)
@@ -163,8 +204,8 @@ export function createCorridor(options: CorridorOptions): Corridor {
       const slot = free.shift();
       if (!slot) break;
       slot.index = index;
-      slot.spot.position.copy(lampPosition).applyMatrix4(frames.world[index]!);
-      slot.target.position.copy(paintingCenter).applyMatrix4(frames.world[index]!);
+      slot.spot.position.copy(frames.lampPositions[index]!);
+      slot.target.position.copy(frames.paintingCenters[index]!);
       slot.target.updateMatrixWorld();
     }
     for (const slot of spots) {
@@ -177,9 +218,8 @@ export function createCorridor(options: CorridorOptions): Corridor {
 
   const updateEmphasis = (dt: number) => {
     const focusIndex =
-      animation?.focusIndex ??
-      (zoomedIndex >= 0 ? zoomedIndex : (indexById.get(targetPose.focusId ?? '') ?? -1));
-    const focusValue = animation || zoomedIndex >= 0 ? 1 : targetPose.focusStrength;
+      motion?.focusIndex ?? held?.focusIndex ?? indexById.get(pose.focusId ?? '') ?? -1;
+    const focusValue = motion || held ? 1 : pose.focusStrength;
     exhibits.forEach((_, i) => {
       const goal = i === focusIndex ? focusValue : 0;
       let value = reducedMotion ? goal : damp(emphasis[i]!, goal, 8, dt);
@@ -204,49 +244,47 @@ export function createCorridor(options: CorridorOptions): Corridor {
     last = now;
     elapsed += dt;
 
-    targetPose = timeline.poseAt(options.getUnits());
+    pose = timeline.poseAt(options.advance(dt));
     const before = { ...current };
 
-    if (animation) {
-      const t = clamp((now - animation.start) / animation.duration, 0, 1);
+    if (motion) {
+      const t = clamp((now - motion.start) / motion.duration, 0, 1);
       const k = easeInOutCubic(t);
-      const to = animation.to();
-      current.x = lerp(animation.from.x, to.x, k);
-      current.y = lerp(animation.from.y, to.y, k);
-      current.distance = lerp(animation.from.distance, to.distance, k);
-      current.yaw = lerp(animation.from.yaw, to.yaw, k);
+      const to = motion.to();
+      current.x = lerp(motion.from.x, to.x, k);
+      current.y = lerp(motion.from.y, to.y, k);
+      current.distance = lerp(motion.from.distance, to.distance, k);
+      current.yaw = lerp(motion.from.yaw, to.yaw, k);
+      current.pitch = lerp(motion.from.pitch, to.pitch, k);
       if (t >= 1) {
-        const done = animation.resolve;
-        animation = null;
-        done();
+        const done = motion;
+        motion = null;
+        held = done.hold ? { shot: done.to, focusIndex: done.focusIndex } : null;
+        done.resolve();
       }
-    } else if (zoomedIndex < 0) {
-      const goal = poseShot();
-      if (reducedMotion) Object.assign(current, goal);
-      else {
-        // Smooth even jerky wheel input; turning is a touch slower than walking.
-        current.x = damp(current.x, goal.x, 5, dt);
-        current.y = damp(current.y, goal.y, 5, dt);
-        current.distance = damp(current.distance, goal.distance, 5, dt);
-        current.yaw = damp(current.yaw, goal.yaw, 4, dt);
-      }
+    } else {
+      Object.assign(current, held ? held.shot() : poseShot());
     }
 
     const moved =
       Math.abs(before.x - current.x) +
         Math.abs(before.y - current.y) +
         Math.abs(before.distance - current.distance) +
-        Math.abs(before.yaw - current.yaw) >
+        Math.abs(before.yaw - current.yaw) +
+        Math.abs(before.pitch - current.pitch) >
       1e-5;
+    const doorMoving = door.update(now);
 
     updateEmphasis(dt);
     liveSet.update(current.distance);
-    updateLights();
+    ceiling.update(current.distance);
+    mirror.follow(current.x, current.distance);
+    updateSpots();
     if (!reducedMotion) dust.update(dt, elapsed, -current.distance);
     dust.points.visible = !reducedMotion;
 
     // With reduced motion nothing animates on its own: render only on change.
-    if (moved || dirty || !reducedMotion || animation) {
+    if (moved || dirty || !reducedMotion || motion || doorMoving) {
       applyCamera();
       renderer.render(scene, camera);
       dirty = reducedMotion ? moved : false;
@@ -258,6 +296,10 @@ export function createCorridor(options: CorridorOptions): Corridor {
     const height = window.innerHeight;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
+    // Portrait screens widen the view so a painting still fits across.
+    const minHalfWidth = Math.tan((62 * Math.PI) / 360);
+    const fov = (2 * Math.atan(minHalfWidth / camera.aspect) * 180) / Math.PI;
+    camera.fov = clamp(fov, 55, 90);
     camera.updateProjectionMatrix();
     dirty = true;
   };
@@ -267,44 +309,57 @@ export function createCorridor(options: CorridorOptions): Corridor {
   // ---- Picking ------------------------------------------------------------
   const raycaster = new Raycaster();
   const pointer = new Vector2();
-  const pick = (event: PointerEvent): Exhibit | null => {
+  const pick = (event: PointerEvent): Exhibit | 'door' | null => {
     const rect = canvas.getBoundingClientRect();
     pointer.set(
       ((event.clientX - rect.left) / rect.width) * 2 - 1,
       -((event.clientY - rect.top) / rect.height) * 2 + 1,
     );
     raycaster.setFromCamera(pointer, camera);
-    const hit = raycaster.intersectObjects(liveSet.paintings(), false)[0];
-    if (!hit || hit.distance > 14) return null;
+    const hit = raycaster.intersectObjects([...liveSet.paintings(), ...door.pickTargets], false)[0];
+    if (!hit) return null;
+    if (door.pickTargets.includes(hit.object)) return hit.distance < 8 ? 'door' : null;
+    if (hit.distance > 14) return null;
     return exhibits[hit.object.userData.exhibitIndex as number] ?? null;
   };
+  const idle = () => running && !motion && !held;
   const onPointerMove = (event: PointerEvent) => {
-    if (!running || animation) return;
+    if (!idle()) return;
     canvas.style.cursor = pick(event) ? 'pointer' : '';
   };
   const onClick = (event: PointerEvent) => {
-    if (!running || animation) return;
-    const exhibit = pick(event);
-    if (!exhibit) return;
-    const focused = targetPose.focusId === exhibit.id && targetPose.focusStrength > 0.6;
-    options.onPick(exhibit, focused);
+    if (!idle()) return;
+    const target = pick(event);
+    if (!target) return;
+    if (target === 'door') return options.onDoor();
+    options.onPick(target, pose.focusId === target.id && pose.focusStrength > 0.6);
   };
   canvas.addEventListener('pointermove', onPointerMove);
   canvas.addEventListener('click', onClick as EventListener);
 
-  const animate = (to: () => Shot, duration: number, focusIndex: number) =>
-    new Promise<void>((resolve) => {
-      animation?.resolve();
-      animation = {
+  const moveTo = (to: () => Shot, duration: number, focusIndex: number, hold: boolean) => {
+    held = null;
+    canvas.style.cursor = '';
+    if (reducedMotion) {
+      Object.assign(current, to());
+      held = hold ? { shot: to, focusIndex } : null;
+      dirty = true;
+      return Promise.resolve();
+    }
+    return new Promise<void>((resolve) => {
+      motion?.resolve();
+      motion = {
         from: { ...current },
         to,
         start: performance.now(),
         duration,
         focusIndex,
+        hold,
         resolve,
       };
       dirty = true;
     });
+  };
 
   return {
     start() {
@@ -325,23 +380,36 @@ export function createCorridor(options: CorridorOptions): Corridor {
     async zoomTo(id) {
       const index = indexById.get(id) ?? -1;
       if (index < 0) return;
-      zoomedIndex = index;
-      if (reducedMotion) return;
-      await animate(() => zoomShot(index), ZOOM_MS, index);
+      // With reduced motion the exhibit simply crossfades in: the camera stays put.
+      if (reducedMotion) held = { shot: poseShot, focusIndex: index };
+      else await moveTo(() => zoomShot(index), ZOOM_MS, index, true);
     },
     async zoomBack() {
-      const index = zoomedIndex;
+      const index = held?.focusIndex ?? -1;
       if (index < 0) return;
-      if (reducedMotion) {
-        zoomedIndex = -1;
-        Object.assign(current, poseShot());
-        dirty = true;
-        return;
-      }
-      // Start from the painting so the return reads as stepping back from it.
-      Object.assign(current, zoomShot(index));
-      zoomedIndex = -1;
-      await animate(poseShot, ZOOM_BACK_MS, index);
+      await moveTo(poseShot, ZOOM_BACK_MS, index, false);
+    },
+    async openDoor() {
+      await door.swing(true, reducedMotion);
+      await moveTo(throughDoorShot, DOOR_WALK_MS, -1, true);
+    },
+    async closeDoor() {
+      await moveTo(poseShot, DOOR_WALK_MS, -1, false);
+      await door.swing(false, reducedMotion);
+    },
+    resetDoor() {
+      motion?.resolve();
+      motion = null;
+      held = null;
+      void door.swing(false, true);
+      dirty = true;
+    },
+    async lookInMirror() {
+      mirror.reveal(true);
+      await moveTo(() => mirror.shot, MIRROR_TURN_MS, -1, true);
+    },
+    async leaveMirror() {
+      await moveTo(poseShot, MIRROR_BACK_MS, -1, false);
     },
     stats: () => ({ liveFrames: liveSet.size(), drawCalls: renderer.info.render.calls }),
     dispose() {
@@ -352,6 +420,9 @@ export function createCorridor(options: CorridorOptions): Corridor {
       architecture.dispose();
       frames.dispose();
       liveSet.dispose();
+      ceiling.dispose();
+      door.dispose();
+      mirror.dispose();
       dust.dispose();
       environment.dispose();
       spots.forEach(({ spot }) => spot.dispose());

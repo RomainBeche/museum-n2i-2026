@@ -1,3 +1,4 @@
+import { HALL } from '../content/layout';
 import type { Exhibit } from '../content/types';
 import { clamp, easeInOutSine, lerp } from '../utils/motion';
 
@@ -13,7 +14,7 @@ export const TIMING = {
   /** Scroll units to walk one metre. */
   unitsPerMetre: 0.15,
   /** Scroll units spent turning toward (and away from) a painting. */
-  turnUnits: 0.38,
+  turnUnits: 0.45,
   /** Scroll units spent facing a painting. */
   holdUnits: 0.3,
   /** Metres walked while turning in, and again while turning out. */
@@ -32,6 +33,8 @@ export interface CameraPose {
   x: number;
   /** Rotation around the vertical axis in radians: +π/2 faces the left wall. */
   yaw: number;
+  /** Looking up toward paintings hung above eye level, in radians. */
+  pitch: number;
   focusId: string | null;
   /** 0 → walking past, 1 → facing the painting. */
   focusStrength: number;
@@ -146,14 +149,24 @@ export function buildTimeline(exhibits: readonly Exhibit[], timing = TIMING): Ti
 
     switch (s.kind) {
       case 'still':
-        return { distance: s.distance, x: 0, yaw: 0, focusId: null, focusStrength: 0 };
+        return { distance: s.distance, x: 0, yaw: 0, pitch: 0, focusId: null, focusStrength: 0 };
       case 'walk':
-        return { distance: lerp(s.from, s.to, t), x: 0, yaw: 0, focusId: null, focusStrength: 0 };
+        return {
+          distance: lerp(s.from, s.to, t),
+          x: 0,
+          yaw: 0,
+          pitch: 0,
+          focusId: null,
+          focusStrength: 0,
+        };
       default: {
         const strength =
           s.kind === 'hold' ? 1 : s.kind === 'turn-in' ? easeInOutSine(t) : 1 - easeInOutSine(t);
         const direction = s.exhibit.corridor.side === 'left' ? -1 : 1;
+        const toWall = HALL.width / 2 - timing.lateralShift;
+        const pitch = Math.atan2(s.exhibit.corridor.frame.centerY - HALL.eyeHeight, toWall);
         return {
+          pitch: pitch * strength,
           distance: lerp(s.from, s.to, s.kind === 'hold' ? 0 : t),
           x: direction * timing.lateralShift * strength,
           yaw: yawFor(s.exhibit) * strength,

@@ -1,9 +1,10 @@
 /**
  * ✏️  THE file to edit to add or replace exhibits.
  *
- * Each year from 2046 to 2006 has a frame in the corridor. Years without an
- * entry here show the shared « Souvenir à restaurer » placeholder. To fill a
- * year, add an entry with that `year`; its corridor position is computed.
+ * Each year listed in YEARS (collection.ts) has a frame in the corridor. Years
+ * without an entry here show the shared « Souvenir à restaurer » placeholder.
+ * To fill a year, add an entry with that `year`; its corridor position is
+ * computed.
  */
 import archives2046 from '../assets/artworks/2046-archives-avenir.svg';
 import { buildCollection } from './collection';
@@ -32,6 +33,7 @@ export const entries: ExhibitEntry[] = [
       alt: 'Un grand arbre au crépuscule dont les branches portent des sphères de lumière dorée et verte ; un adulte et un enfant le regardent depuis une colline, devant une ville aux toits végétalisés.',
     },
     accent: '#e9b765',
+    format: 'portrait', // the SVG is 800 × 1000
   },
   {
     id: 'exemple-video',
@@ -51,7 +53,7 @@ export const entries: ExhibitEntry[] = [
   },
   {
     id: 'exemple-interactif',
-    year: 2044,
+    year: 2043,
     title: 'Exemple de contenu interactif',
     shortDescription:
       'Démonstration d’une page interactive autonome : faites glisser le curseur pour végétaliser une petite ville et la rafraîchir.',
@@ -65,7 +67,7 @@ export const entries: ExhibitEntry[] = [
   },
   {
     id: 'exemple-mini-jeu',
-    year: 2043,
+    year: 2041,
     title: 'Exemple de mini-jeu',
     shortDescription:
       'Démonstration du format mini-jeu : réparez un bol brisé en comblant chaque fissure d’or, à la souris ou au clavier.',
@@ -79,7 +81,7 @@ export const entries: ExhibitEntry[] = [
   },
   {
     id: 'exemple-composant',
-    year: 2042,
+    year: 2040,
     title: 'Exemple de composant',
     shortDescription:
       'Démonstration d’un composant sur mesure : rallumez les étoiles qui s’effacent pour lire les fragments de souvenirs qu’elles gardent.',
@@ -93,5 +95,5 @@ export const entries: ExhibitEntry[] = [
   },
 ];
 
-/** The full corridor: one exhibit per year, 2046 → 2006. */
+/** The full corridor: one exhibit per year of YEARS, 2046 → 2006. */
 export const collection = buildCollection(entries);

@@ -28,30 +28,41 @@ export function createStore<T extends object>(initial: T): Store<T> {
   };
 }
 
-export type VisitMode = 'corridor' | 'simple';
-
 export interface AppState {
-  mode: VisitMode;
   /** Index of the exhibit nearest to the visitor (drives the year rail). */
   currentIndex: number;
-  /** Exhibit the visitor is currently facing (corridor) or looking at (simple tour). */
+  /** Exhibit the visitor is currently facing. */
   focusId: string | null;
   /** True when the focused exhibit is close enough to be opened. */
   canEnter: boolean;
+  /** The visitor stands before the door at the end of the corridor. */
+  atDoor: boolean;
+  /** The door is open (or opening): the visit is over. */
+  doorOpen: boolean;
   /** Exhibit shown full screen, if any. */
   openId: string | null;
   infoPanelOpen: boolean;
+  /** Ids of the exhibits the visitor opened, each once. */
+  visited: readonly string[];
+  /** The visitor is looking into the hidden mirror. */
+  mirror: boolean;
+  /** The hidden mirror has been found at least once. */
+  secretFound: boolean;
   reducedMotion: boolean;
 }
 
 export function createAppStore(initial: Partial<AppState> = {}): Store<AppState> {
   return createStore<AppState>({
-    mode: 'corridor',
     currentIndex: 0,
     focusId: null,
     canEnter: false,
+    atDoor: false,
+    doorOpen: false,
     openId: null,
     infoPanelOpen: true,
+    visited: [],
+    mirror: false,
+    secretFound: false,
     reducedMotion: false,
     ...initial,
   });

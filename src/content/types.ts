@@ -1,3 +1,5 @@
+import type { FrameFormat, FrameLayout } from './layout';
+
 /**
  * Exhibition data model.
  *
@@ -34,7 +36,7 @@ export type MediaType = ExhibitMedia['type'];
 export interface ExhibitEntry {
   /** Stable, URL-safe identifier. */
   id: string;
-  /** One exhibit per year, between FIRST_YEAR and LAST_YEAR. */
+  /** One exhibit per year listed in YEARS (collection.ts). */
   year: number;
   title: string;
   shortDescription: string;
@@ -46,6 +48,9 @@ export interface ExhibitEntry {
   media: ExhibitMedia;
   /** Hex colour used for the frame highlight and the placard accent. */
   accent?: string;
+  /** Shape of the painting. Should match the cover's proportions. Defaults to a
+   * shape picked from the year, so the corridor shows a varied hang. */
+  format?: FrameFormat;
 }
 
 export type CorridorSide = 'left' | 'right';
@@ -53,7 +58,7 @@ export type CorridorSide = 'left' | 'right';
 export interface Exhibit extends ExhibitEntry {
   cover: ExhibitImage;
   /** Computed by `buildCollection()`: distance is in metres from the entrance. */
-  corridor: { side: CorridorSide; distance: number };
+  corridor: { side: CorridorSide; distance: number; frame: FrameLayout };
   /** True when no authored entry exists for this year yet. */
   isPlaceholder: boolean;
 }

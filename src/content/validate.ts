@@ -1,4 +1,4 @@
-import { FIRST_YEAR, LAST_YEAR } from './collection';
+import { YEARS } from './collection';
 import type { ExhibitEntry } from './types';
 
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -9,8 +9,6 @@ export function validateEntries(entries: readonly ExhibitEntry[]): string[] {
   const problems: string[] = [];
   const ids = new Set<string>();
   const years = new Set<number>();
-  const low = Math.min(FIRST_YEAR, LAST_YEAR);
-  const high = Math.max(FIRST_YEAR, LAST_YEAR);
 
   for (const entry of entries) {
     const where = `[${entry.id || '?'}]`;
@@ -18,8 +16,8 @@ export function validateEntries(entries: readonly ExhibitEntry[]): string[] {
     if (ids.has(entry.id)) problems.push(`${where} duplicate id`);
     ids.add(entry.id);
 
-    if (!Number.isInteger(entry.year) || entry.year < low || entry.year > high) {
-      problems.push(`${where} year ${entry.year} is outside ${low}–${high}`);
+    if (!YEARS.includes(entry.year)) {
+      problems.push(`${where} year ${entry.year} has no frame: add it to YEARS in collection.ts`);
     }
     if (years.has(entry.year)) problems.push(`${where} duplicate year ${entry.year}`);
     years.add(entry.year);

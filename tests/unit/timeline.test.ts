@@ -40,6 +40,14 @@ describe('timeline', () => {
     expect(walking.focusId).toBeNull();
   });
 
+  it('looks up toward paintings hung above eye level, and level while walking', () => {
+    const high = collection.find((e) => e.corridor.frame.centerY > 1.7)!;
+    expect(timeline.poseAt(timeline.holdUnitsOf(high.id)).pitch).toBeGreaterThan(0);
+    const a = timeline.holdUnitsOf(collection[0]!.id);
+    const b = timeline.holdUnitsOf(collection[1]!.id);
+    expect(timeline.poseAt((a + b) / 2).pitch).toBe(0);
+  });
+
   it('turns smoothly: no jump in yaw between close scroll positions', () => {
     for (let u = 0; u < timeline.totalUnits; u += 0.005) {
       const delta = Math.abs(timeline.poseAt(u + 0.005).yaw - timeline.poseAt(u).yaw);

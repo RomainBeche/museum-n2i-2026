@@ -1,20 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import {
-  FIRST_YEAR,
-  FRAME_SPACING,
-  LAST_YEAR,
-  buildCollection,
-} from '../../src/content/collection';
+import { FRAME_SPACING, YEARS, buildCollection } from '../../src/content/collection';
 import { collection, entries } from '../../src/content/exhibits';
+import { HALL } from '../../src/content/layout';
 import type { ExhibitEntry } from '../../src/content/types';
 import { validateEntries } from '../../src/content/validate';
 
 describe('collection', () => {
-  it('has one exhibit per year, from 2046 down to 2006', () => {
-    expect(collection).toHaveLength(41);
-    expect(collection[0]!.year).toBe(FIRST_YEAR);
-    expect(collection.at(-1)!.year).toBe(LAST_YEAR);
-    collection.forEach((e, i) => expect(e.year).toBe(2046 - i));
+  it('has twenty memories, from 2046 down to 2006, each year once', () => {
+    expect(collection).toHaveLength(20);
+    expect(collection[0]!.year).toBe(2046);
+    expect(collection.at(-1)!.year).toBe(2006);
+    expect(collection.map((e) => e.year)).toEqual(YEARS);
+    expect(new Set(YEARS).size).toBe(YEARS.length);
+    YEARS.forEach((year, i) => {
+      expect(year).toBeGreaterThanOrEqual(2006);
+      expect(year).toBeLessThanOrEqual(2046);
+      if (i > 0) expect(year).toBeLessThan(YEARS[i - 1]!);
+    });
   });
 
   it('starts with the authored 2046 painting', () => {
@@ -37,6 +39,22 @@ describe('collection', () => {
           FRAME_SPACING,
         );
       }
+    }
+  });
+
+  it('varies the format of the paintings', () => {
+    const formats = new Set(collection.map((e) => e.corridor.frame.format));
+    expect(formats.size).toBeGreaterThanOrEqual(4);
+    expect(collection.some((e) => e.corridor.frame.width > e.corridor.frame.height)).toBe(true);
+    expect(collection.some((e) => e.corridor.frame.width < e.corridor.frame.height)).toBe(true);
+  });
+
+  it('hangs every frame above the brass rail', () => {
+    for (const { corridor } of collection) {
+      const { centerY, height } = corridor.frame;
+      const frameBottom = centerY - height / 2 - HALL.frameBorder;
+      expect(frameBottom).toBeGreaterThanOrEqual(HALL.railTop + HALL.railClearance - 1e-9);
+      expect(centerY + height / 2 + HALL.frameBorder).toBeLessThan(HALL.height - 0.4);
     }
   });
 
@@ -75,7 +93,7 @@ describe('validateEntries', () => {
     expect(validateEntries(entries)).toEqual([]);
   });
 
-  it('rejects duplicate and out-of-range years', () => {
+  it('rejects duplicate years and years without a frame', () => {
     const base = entries[0]!;
     const problems = validateEntries([
       base,
@@ -83,7 +101,7 @@ describe('validateEntries', () => {
       { ...base, id: 'trop-tot', year: 1999 },
     ]);
     expect(problems.some((p) => p.includes('duplicate year'))).toBe(true);
-    expect(problems.some((p) => p.includes('outside'))).toBe(true);
+    expect(problems.some((p) => p.includes('has no frame'))).toBe(true);
   });
 
   it('rejects missing media details', () => {

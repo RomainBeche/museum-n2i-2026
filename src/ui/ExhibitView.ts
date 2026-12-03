@@ -31,9 +31,16 @@ export function createExhibitView(store: Store<AppState>, onRequestClose: () => 
       <button type="button" class="button button--ghost" data-action="close">
         <span aria-hidden="true">←</span> ${copy.exhibitBackShort}
       </button>
-      <button type="button" class="button button--ghost" data-action="toggle-info"
-        aria-controls="exhibit-info" aria-expanded="true"></button>
     </div>
+    <button type="button" class="button button--round placard-toggle" data-action="toggle-info"
+      aria-controls="exhibit-info" aria-expanded="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none"
+        stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4.5" width="18" height="15" rx="2.5" />
+        <path d="M15 4.5v15" />
+        <path class="placard-toggle__chevron" d="M8 9.5 10.5 12 8 14.5" />
+      </svg>
+    </button>
     <aside id="exhibit-info" class="placard" aria-labelledby="exhibit-title">
       <p class="placard__year"></p>
       <h2 id="exhibit-title" class="placard__title" tabindex="-1"></h2>
@@ -44,10 +51,6 @@ export function createExhibitView(store: Store<AppState>, onRequestClose: () => 
         <h3>${copy.whyItMatters}</h3>
         <p></p>
       </section>
-      <div class="placard__actions">
-        <button type="button" class="button" data-action="close">${copy.exhibitBack}</button>
-      </div>
-      <p class="placard__keys">${copy.keyboardHelpExhibit}</p>
     </aside>
   `;
   document.body.append(dialog);
@@ -67,7 +70,8 @@ export function createExhibitView(store: Store<AppState>, onRequestClose: () => 
     panel.hidden = !open;
     dialog.classList.toggle('exhibit--info-hidden', !open);
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.textContent = open ? copy.infoHide : copy.infoShow;
+    toggle.setAttribute('aria-label', open ? copy.infoHide : copy.infoShow);
+    toggle.title = open ? copy.infoHide : copy.infoShow;
   };
   renderPanel(store.get().infoPanelOpen);
   const unsubscribe = store.subscribe((state, previous) => {

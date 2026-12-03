@@ -47,10 +47,10 @@ export function wallTexture(): CanvasTexture {
   const W = 512;
   const H = 512;
   const { c, ctx } = canvas(W, H);
-  const wainscotTop = H * (1 - 0.95 / 3.2);
+  const wainscotTop = H * (1 - 0.87 / 3.2);
   const wall = ctx.createLinearGradient(0, 0, 0, wainscotTop);
-  wall.addColorStop(0, '#1c2b48');
-  wall.addColorStop(1, '#253858');
+  wall.addColorStop(0, '#182641');
+  wall.addColorStop(1, '#20314f');
   ctx.fillStyle = wall;
   ctx.fillRect(0, 0, W, wainscotTop);
   // Faint vertical fabric stripes.
@@ -58,7 +58,7 @@ export function wallTexture(): CanvasTexture {
     ctx.fillStyle = x % 32 === 0 ? 'rgba(255,255,255,0.018)' : 'rgba(0,0,0,0.03)';
     ctx.fillRect(x, 0, 8, wainscotTop);
   }
-  ctx.fillStyle = '#16213a';
+  ctx.fillStyle = '#131d33';
   ctx.fillRect(0, wainscotTop, W, H - wainscotTop);
   // Two recessed panels per tile.
   const pad = 22;
@@ -107,9 +107,9 @@ export function floorTexture(): CanvasTexture {
   return finish(c);
 }
 
-/** 1.5 m × 3 m of muted red carpet with a thin gold border. */
+/** 2.2 m × 3 m of muted red carpet with a thin gold border. */
 export function carpetTexture(): CanvasTexture {
-  const W = 256;
+  const W = 384;
   const H = 512;
   const { c, ctx } = canvas(W, H);
   ctx.fillStyle = '#6a2226';
@@ -139,19 +139,169 @@ export function glowTexture(innerColor = 'rgba(255,214,150,1)', centerY = 0.5): 
   return finish(c, false);
 }
 
-/** Warm elliptical pool of light cast on the wall by a picture lamp. */
-export function lightPoolTexture(): CanvasTexture {
+/**
+ * Old oak planks, greyed and darkened by a very long time in place: cracks,
+ * water stains along the bottom, worm holes, scratches, worn edges.
+ */
+export function oldWoodTexture(): CanvasTexture {
+  const W = 256;
+  const H = 512;
+  const { c, ctx } = canvas(W, H);
+  const rand = seeded(19);
+  const planks = 4;
+  const pw = W / planks;
+  for (let i = 0; i < planks; i++) {
+    // Weathered oak turns grey-brown.
+    const tone = 30 + Math.floor(rand() * 12);
+    ctx.fillStyle = `rgb(${tone + 14},${tone + 6},${tone - 2})`;
+    ctx.fillRect(i * pw, 0, pw, H);
+    for (let g = 0; g < 34; g++) {
+      ctx.strokeStyle = `rgba(10,6,3,${0.15 + rand() * 0.25})`;
+      ctx.lineWidth = 0.6 + rand() * 1.6;
+      ctx.beginPath();
+      const x = i * pw + rand() * pw;
+      ctx.moveTo(x, 0);
+      ctx.bezierCurveTo(x + rand() * 10 - 5, H / 3, x + rand() * 10 - 5, (2 * H) / 3, x, H);
+      ctx.stroke();
+    }
+    // Knots.
+    for (let k = 0; k < 2; k++) {
+      const kx = i * pw + pw * (0.3 + rand() * 0.4);
+      const ky = rand() * H;
+      ctx.fillStyle = 'rgba(12,6,2,0.7)';
+      ctx.beginPath();
+      ctx.ellipse(kx, ky, 3 + rand() * 4, 7 + rand() * 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Long dry cracks along the grain.
+    for (let k = 0; k < 2; k++) {
+      let x = i * pw + pw * (0.15 + rand() * 0.7);
+      let y = rand() * H * 0.6;
+      const length = 60 + rand() * 160;
+      ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+      ctx.lineWidth = 1 + rand();
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let d = 0; d < length; d += 8) {
+        x += rand() * 2 - 1;
+        y += 8;
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    // Deep gaps between planks.
+    ctx.fillStyle = 'rgba(0,0,0,0.8)';
+    ctx.fillRect(i * pw, 0, 2.5, H);
+  }
+  // Grey patches where the varnish is long gone.
+  for (let p = 0; p < 14; p++) {
+    const x = rand() * W;
+    const y = rand() * H;
+    const r = 20 + rand() * 50;
+    const patch = ctx.createRadialGradient(x, y, 0, x, y, r);
+    patch.addColorStop(0, `rgba(150,150,140,${0.06 + rand() * 0.07})`);
+    patch.addColorStop(1, 'rgba(150,150,140,0)');
+    ctx.fillStyle = patch;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  // Water damage creeping up from the floor, with a paler tide line.
+  const damp = ctx.createLinearGradient(0, H * 0.72, 0, H);
+  damp.addColorStop(0, 'rgba(0,0,0,0)');
+  damp.addColorStop(0.5, 'rgba(8,6,4,0.45)');
+  damp.addColorStop(1, 'rgba(4,3,2,0.75)');
+  ctx.fillStyle = damp;
+  ctx.fillRect(0, H * 0.72, W, H * 0.28);
+  ctx.strokeStyle = 'rgba(170,160,140,0.12)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.78);
+  for (let x = 0; x <= W; x += 16) ctx.lineTo(x, H * 0.78 + Math.sin(x * 0.09) * 5 + rand() * 6);
+  ctx.stroke();
+  // Worm holes, in little clusters.
+  for (let w = 0; w < 6; w++) {
+    const cx = rand() * W;
+    const cy = rand() * H;
+    for (let h = 0; h < 12; h++) {
+      ctx.fillStyle = 'rgba(0,0,0,0.85)';
+      ctx.beginPath();
+      ctx.arc(cx + rand() * 24 - 12, cy + rand() * 24 - 12, 0.8 + rand() * 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  // Old scratches.
+  for (let k = 0; k < 50; k++) {
+    ctx.strokeStyle = `rgba(200,180,150,${0.03 + rand() * 0.05})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    const x = rand() * W;
+    const y = rand() * H;
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + rand() * 30 - 15, y + rand() * 12 - 6);
+    ctx.stroke();
+  }
+  const edge = ctx.createLinearGradient(0, 0, W, 0);
+  edge.addColorStop(0, 'rgba(0,0,0,0.5)');
+  edge.addColorStop(0.12, 'rgba(0,0,0,0)');
+  edge.addColorStop(0.88, 'rgba(0,0,0,0)');
+  edge.addColorStop(1, 'rgba(0,0,0,0.5)');
+  ctx.fillStyle = edge;
+  ctx.fillRect(0, 0, W, H);
+  speckle(ctx, W, H, 4000, 0.1, 23);
+  return finish(c);
+}
+
+/** A dusty cobweb fanning out from the top-left corner, on a transparent background. */
+export function cobwebTexture(): CanvasTexture {
   const S = 256;
   const { c, ctx } = canvas(S, S);
-  ctx.save();
-  ctx.scale(1, 1.25);
-  const g = ctx.createRadialGradient(S / 2, S * 0.18, 4, S / 2, S * 0.3, S * 0.55);
-  g.addColorStop(0, 'rgba(255,205,140,0.9)');
-  g.addColorStop(0.4, 'rgba(255,190,120,0.35)');
-  g.addColorStop(1, 'rgba(255,190,120,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, S, S);
-  ctx.restore();
+  const rand = seeded(7);
+  ctx.strokeStyle = 'rgba(225,225,215,0.5)';
+  ctx.lineWidth = 1;
+  const spokes = Array.from({ length: 7 }, (_, i) => ((i + 0.3 * rand()) / 6) * (Math.PI / 2));
+  for (const a of spokes) {
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(a) * S * 1.1, Math.sin(a) * S * 1.1);
+    ctx.stroke();
+  }
+  // Sagging threads between the spokes, some of them broken.
+  for (let r = 22; r < S; r += 18 + rand() * 14) {
+    ctx.strokeStyle = `rgba(225,225,215,${0.18 + rand() * 0.25})`;
+    for (let k = 0; k < spokes.length - 1; k++) {
+      if (rand() < 0.15) continue;
+      const a0 = spokes[k]!;
+      const a1 = spokes[k + 1]!;
+      const mid = (a0 + a1) / 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a0) * r, Math.sin(a0) * r);
+      ctx.quadraticCurveTo(
+        Math.cos(mid) * r * 0.9,
+        Math.sin(mid) * r * 0.9,
+        Math.cos(a1) * r,
+        Math.sin(a1) * r,
+      );
+      ctx.stroke();
+    }
+  }
+  return finish(c, false);
+}
+
+/** A small museum label with free text (used by the hidden frame). */
+export function textLabelTexture(year: string, title: string): Texture {
+  const W = 512;
+  const H = 256;
+  const { c, ctx } = canvas(W, H);
+  ctx.fillStyle = '#efe5cf';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(120,90,50,0.35)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(10, 10, W - 20, H - 20);
+  ctx.fillStyle = '#7a5a2a';
+  ctx.font = `600 64px ${LABEL_FONT}`;
+  ctx.fillText(year, 34, 96);
+  ctx.fillStyle = '#2a2218';
+  ctx.font = `500 36px ${LABEL_FONT}`;
+  wrapLines(ctx, title, W - 68, 2).forEach((line, i) => ctx.fillText(line, 34, 156 + i * 42));
   return finish(c, false);
 }
 

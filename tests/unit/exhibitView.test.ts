@@ -59,7 +59,7 @@ describe('opening and closing an exhibit', () => {
     toggle.click();
     expect(panel.hidden).toBe(true);
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    expect(toggle.textContent).toBe('Informations');
+    expect(toggle.getAttribute('aria-label')).toBe('Afficher les informations');
   });
 
   it('ignores a second open while one is in progress', async () => {

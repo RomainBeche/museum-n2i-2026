@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#0a111f" />
     <meta
       name="description"
-      content="Un musée de souvenirs du futur : quarante et une années de réussites humaines, de 2046 à 2006. Projet de la Nuit de l'Info 2026."
+      content="Un musée de souvenirs du futur : vingt souvenirs de réussites humaines, de 2046 à 2006. Projet de la Nuit de l'Info 2026."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Musée des Réussites de l’Humanité — 2046 à 2006</title>
@@ -17,6 +17,7 @@
     <div class="stage" aria-hidden="true">
       <div class="stage__canvas" id="corridor-host"></div>
       <div class="stage__vignette"></div>
+      <div class="stage__fade"></div>
     </div>
 
     <main id="visite" tabindex="-1">
@@ -32,24 +33,12 @@
           Commencer la visite
         </button>
         <p class="intro__help" data-help>
-          Faites défiler pour avancer · Entrée pour entrer dans une œuvre · Échap pour revenir
+          Faites défiler pour avancer · Choisissez un tableau pour y entrer
         </p>
         <p class="intro__notice" data-notice hidden></p>
       </section>
 
       <div class="scroll-track" id="scroll-track"></div>
-      <div class="simple-host" id="simple-host"></div>
-
-      <section class="outro" aria-labelledby="outro-title">
-        <h2 id="outro-title" class="outro__title">Fin de la visite</h2>
-        <p class="outro__text">
-          Vous voici de retour dans le présent. Ces souvenirs vous appartiennent désormais : à vous
-          de les rendre possibles.
-        </p>
-        <button type="button" class="button button--ghost" data-action="restart">
-          Revenir au début
-        </button>
-      </section>
     </main>
 
     <div class="hud" id="hud"></div>

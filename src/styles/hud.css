@@ -11,6 +11,14 @@
 .is-exhibit-opening .hud {
   opacity: 0;
 }
+/* In the mirror only the caption remains. */
+[data-mirror] .hud > :not(.mirror-caption) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--fade) var(--ease),
+    visibility 0s var(--fade);
+}
 
 /* Year rail */
 .rail {
@@ -26,7 +34,7 @@
   list-style: none;
 }
 .rail__item {
-  height: min(14px, calc((100dvh - 180px) / 41));
+  height: min(22px, calc((100dvh - 180px) / 20));
 }
 .rail__button {
   position: relative;
@@ -78,6 +86,11 @@
 .rail__button:focus-visible .rail__year {
   opacity: 0.75;
 }
+/* Neighbours of the current year would overlap its label. */
+.rail__item:has(+ .rail__item [aria-current='true']) .rail__year,
+.rail__item:has([aria-current='true']) + .rail__item .rail__year {
+  opacity: 0;
+}
 .rail__button[aria-current='true'] .rail__year {
   opacity: 1;
   color: var(--gold-bright);
@@ -88,7 +101,7 @@
   outline-offset: -2px;
 }
 
-/* Previous / next / mode */
+/* Previous / next */
 .controls {
   position: absolute;
   left: max(1rem, env(safe-area-inset-left));
@@ -107,13 +120,14 @@
   align-items: center;
   gap: 0.75rem;
   min-height: 48px;
-  padding: 0.6rem 0.8rem 0.6rem 1.4rem;
+  padding: 0.6rem 1.4rem;
   border: 1px solid var(--hairline);
   border-radius: 999px;
   background: var(--glass);
   backdrop-filter: blur(10px);
   color: var(--cream);
   font: 500 1rem var(--font-display);
+  white-space: nowrap;
   cursor: pointer;
   box-shadow: var(--shadow);
   animation: hint-in var(--fade) var(--ease);
@@ -121,17 +135,50 @@
 .hint[hidden] {
   display: none;
 }
-.hint__key {
-  padding: 0.15rem 0.5rem;
-  border: 1px solid var(--hairline);
-  border-radius: 6px;
-  font: 600 0.75rem var(--font-ui);
-  color: var(--gold-bright);
-}
 @keyframes hint-in {
   from {
     opacity: 0;
     translate: -50% 8px;
+  }
+}
+
+/* The hidden mirror's caption */
+.mirror-caption {
+  position: absolute;
+  left: 50%;
+  bottom: max(1.5rem, 8vh);
+  translate: -50% 0;
+  width: min(92vw, 34rem);
+  padding: 1rem 1.4rem;
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  background: rgb(10 17 31 / 0.7);
+  backdrop-filter: blur(10px);
+  text-align: center;
+  animation: caption-in 1.2s 1.4s var(--ease) both;
+}
+.mirror-caption[hidden] {
+  display: none;
+}
+.mirror-caption__text {
+  margin: 0;
+  font: 500 clamp(1.05rem, 2.2vw, 1.3rem) / 1.5 var(--font-display);
+}
+.mirror-caption__exit {
+  margin: 0.4rem 0 0;
+  color: var(--cream-dim);
+  font-size: 0.85rem;
+}
+@keyframes caption-in {
+  from {
+    opacity: 0;
+    translate: -50% 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mirror-caption {
+    animation-duration: 150ms;
+    animation-delay: 0s;
   }
 }
 
@@ -142,5 +189,8 @@
   .controls {
     left: 50%;
     translate: -50% 0;
+  }
+  .hint {
+    bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 60px);
   }
 }

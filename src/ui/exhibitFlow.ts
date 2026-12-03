@@ -3,7 +3,7 @@ import { saveAndLockScroll, unlockAndRestoreScroll } from '../navigation/scroll'
 import type { AppState, Store } from '../state/store';
 import type { ExhibitView } from './ExhibitView';
 
-/** What the current visit mode does around an exhibit (the corridor zooms). */
+/** What the corridor does around an exhibit (the camera zooms). */
 export interface ExhibitStage {
   zoomIn(id: string): Promise<void>;
   /** The exhibit covers the screen: stop rendering the corridor. */
@@ -44,7 +44,8 @@ export function createExhibitFlow(
       if (!exhibit || opening || store.get().openId) return;
       trigger = from ?? (document.activeElement as HTMLElement | null);
       saveAndLockScroll();
-      store.set({ openId: id });
+      const { visited } = store.get();
+      store.set({ openId: id, visited: visited.includes(id) ? visited : [...visited, id] });
       document.documentElement.classList.add('is-exhibit-opening');
       opening = (async () => {
         try {

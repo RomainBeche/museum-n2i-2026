@@ -20,7 +20,7 @@ const isInteractive = (target: EventTarget | null) => {
 
 /**
  * Global shortcuts. Native scroll keys keep working; on top of them:
- * ← / → previous / next artwork, Entrée open the artwork in view,
+ * ← / → previous / next artwork, Entrée open the artwork in view (or the door),
  * I show / hide the placard while an exhibit is open (Échap is handled by the dialog).
  */
 export function bindKeyboard(store: Store<AppState>, actions: KeyboardActions): () => void {
@@ -28,6 +28,8 @@ export function bindKeyboard(store: Store<AppState>, actions: KeyboardActions): 
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     if (isTyping(event.target)) return;
     const state = store.get();
+    // The mirror and the dark room handle their own keys.
+    if (state.mirror || state.doorOpen) return;
 
     if (state.openId) {
       if (event.key === 'i' || event.key === 'I') {
@@ -47,7 +49,8 @@ export function bindKeyboard(store: Store<AppState>, actions: KeyboardActions): 
         actions.previous();
         break;
       case 'Enter':
-        if (isInteractive(event.target) || !state.canEnter || !state.focusId) return;
+        if (isInteractive(event.target)) return;
+        if (!state.atDoor && !(state.canEnter && state.focusId)) return;
         event.preventDefault();
         actions.enterFocused();
         break;

@@ -111,8 +111,38 @@
   backdrop-filter: blur(14px);
   box-shadow: -20px 0 60px rgb(0 0 0 / 0.35);
 }
+/* Retracted: the placard slides off the edge, and leaves the focus order. */
+.placard {
+  transition:
+    transform var(--fade) var(--ease),
+    visibility 0s;
+}
 .placard[hidden] {
-  display: none;
+  display: block;
+  visibility: hidden;
+  transform: translateX(100%);
+  transition:
+    transform var(--fade) var(--ease),
+    visibility 0s var(--fade);
+}
+
+/* Icon button that retracts / brings back the placard. */
+.placard-toggle {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  z-index: 3;
+}
+.placard-toggle svg {
+  display: block;
+}
+.placard-toggle__chevron {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--fade) var(--ease);
+}
+.exhibit--info-hidden .placard-toggle__chevron {
+  transform: scaleX(-1);
 }
 .placard__year {
   margin: 0;
@@ -156,12 +186,6 @@
 .placard__extended[hidden] {
   display: none;
 }
-.placard__keys {
-  margin: 1.25rem 0 0;
-  color: var(--cream-dim);
-  font-size: 0.85rem;
-}
-
 @media (max-width: 767px) {
   .exhibit__stage {
     right: 0;
@@ -196,7 +220,11 @@
   .placard__title {
     font-size: 1.35rem;
   }
-  .placard__keys {
-    display: none;
+  .placard[hidden] {
+    transform: translateY(100%);
+  }
+  /* The placard is a bottom sheet here: the icon turns to match. */
+  .placard-toggle svg {
+    rotate: 90deg;
   }
 }

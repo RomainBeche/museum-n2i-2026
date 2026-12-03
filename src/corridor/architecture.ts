@@ -1,24 +1,35 @@
 import {
-  AdditiveBlending,
   BoxGeometry,
   Group,
   Mesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
-  type Material,
   type BufferGeometry,
+  type Material,
   type Texture,
 } from 'three';
 import { CORRIDOR } from './dimensions';
-import { carpetTexture, floorTexture, glowTexture, wallTexture } from './textures';
+import { carpetTexture, floorTexture, wallTexture } from './textures';
 
+/** Aged brass: muted and satin rather than bright gold. */
 export const brass = () =>
-  new MeshStandardMaterial({ color: 0xb8893e, metalness: 0.85, roughness: 0.35 });
+  new MeshStandardMaterial({ color: 0x8a7350, metalness: 0.75, roughness: 0.5 });
+
+/** Width and depth of the brass uprights in the corners of the end wall. */
+export const CORNER_TRIM = 0.035;
+/** The brass rail just under the crown molding: its centre height and its height. */
+export const TOP_RAIL = { y: CORRIDOR.height - 0.175, height: 0.03 } as const;
+
+/** Bare floor between the end of the carpet and the door, in metres. */
+const CARPET_GAP = 0.35;
+
+/** Shared midnight-blue material for the end walls. */
+export const endWallMaterial = () => new MeshStandardMaterial({ color: 0x111a2c, roughness: 0.95 });
 
 /**
- * Walls, floor, carpet, ceiling, rails and the glowing doorway at the end.
- * Long planes with repeating canvas textures keep this to a handful of draw calls.
+ * Walls, floor, carpet, ceiling and trims. Long planes with repeating canvas
+ * textures keep this to a handful of draw calls. The far end (the wooden door)
+ * is built in door.ts.
  */
 export function buildArchitecture(endDistance: number) {
   const group = new Group();
@@ -56,15 +67,16 @@ export function buildArchitecture(endDistance: number) {
   floor.position.set(0, 0, midZ);
   group.add(floor);
 
-  // Carpet
+  // Carpet: it stops a little before the door.
+  const carpetLength = length - CARPET_GAP;
   const carpetMap = keep(carpetTexture());
-  carpetMap.repeat.set(1, length / 3);
+  carpetMap.repeat.set(1, carpetLength / 3);
   const carpet = new Mesh(
-    keep(new PlaneGeometry(1.5, length)),
+    keep(new PlaneGeometry(CORRIDOR.carpetWidth, carpetLength)),
     keep(new MeshStandardMaterial({ map: carpetMap, roughness: 1 })),
   );
   carpet.rotation.x = -Math.PI / 2;
-  carpet.position.set(0, 0.006, midZ);
+  carpet.position.set(0, 0.006, back - carpetLength / 2);
   group.add(carpet);
 
   // Ceiling
@@ -80,7 +92,7 @@ export function buildArchitecture(endDistance: number) {
   const brassMaterial = keep(brass());
   const darkTrim = keep(new MeshStandardMaterial({ color: 0x0d1424, roughness: 0.7 }));
   const trims: [number, number, number, Material][] = [
-    [0.95, 0.045, 0.035, brassMaterial],
+    [CORRIDOR.railTop - 0.0225, 0.045, 0.035, brassMaterial],
     [0.06, 0.12, 0.025, darkTrim],
     [height - 0.08, 0.16, 0.06, darkTrim],
   ];
@@ -93,49 +105,21 @@ export function buildArchitecture(endDistance: number) {
     }
   }
 
-  // Warm cove light strips under the crown molding.
-  const coveGeometry = keep(new BoxGeometry(0.03, 0.03, length));
-  const coveMaterial = keep(new MeshBasicMaterial({ color: 0xc89a5e }));
+  // Brass picture rail under the crown molding. It stops against the brass
+  // upright in each corner of the end wall (built in door.ts).
+  const topRailLength = length - CORNER_TRIM;
+  const topRailGeometry = keep(new BoxGeometry(CORNER_TRIM, TOP_RAIL.height, topRailLength));
   for (const side of [-1, 1]) {
-    const cove = new Mesh(coveGeometry, coveMaterial);
-    cove.position.set(side * (half - 0.09), height - 0.17, midZ);
-    group.add(cove);
+    const rail = new Mesh(topRailGeometry, brassMaterial);
+    rail.position.set(side * (half - CORNER_TRIM / 2), TOP_RAIL.y, back - topRailLength / 2);
+    group.add(rail);
   }
 
-  // End walls: entrance behind the visitor and the doorway to the present.
-  const endWallGeometry = keep(new PlaneGeometry(width, height));
-  const endWallMaterial = keep(new MeshStandardMaterial({ color: 0x141f34, roughness: 0.95 }));
-  const entrance = new Mesh(endWallGeometry, endWallMaterial);
+  // Entrance wall behind the visitor.
+  const entrance = new Mesh(keep(new PlaneGeometry(width, height)), keep(endWallMaterial()));
   entrance.position.set(0, height / 2, back);
   entrance.rotation.y = Math.PI;
   group.add(entrance);
-
-  const doorZ = -(endDistance + CORRIDOR.doorwayGap);
-  const endWall = new Mesh(endWallGeometry, endWallMaterial);
-  endWall.position.set(0, height / 2, doorZ);
-  group.add(endWall);
-
-  // The doorway stays visible through the fog: a beacon toward the present.
-  const door = new Mesh(
-    keep(new PlaneGeometry(1.5, 2.5)),
-    keep(new MeshBasicMaterial({ color: 0xffdcaa, fog: false })),
-  );
-  door.position.set(0, 1.25, doorZ + 0.01);
-  group.add(door);
-  const doorGlow = new Mesh(
-    keep(new PlaneGeometry(4.4, 3.6)),
-    keep(
-      new MeshBasicMaterial({
-        map: keep(glowTexture('rgba(255,210,150,0.9)')),
-        transparent: true,
-        blending: AdditiveBlending,
-        depthWrite: false,
-        fog: false,
-      }),
-    ),
-  );
-  doorGlow.position.set(0, 1.3, doorZ + 0.02);
-  group.add(doorGlow);
 
   return {
     group,
