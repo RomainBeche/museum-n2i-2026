@@ -240,7 +240,9 @@ export function createCorridor(options: CorridorOptions): Corridor {
 
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
-    const dt = Math.min(0.1, (now - last) / 1000);
+    // Motion follows real time even on a slow renderer (a few frames per second);
+    // the cap only stops a jump after the tab comes back from the background.
+    const dt = Math.min(0.5, (now - last) / 1000);
     last = now;
     elapsed += dt;
 

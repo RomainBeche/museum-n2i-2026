@@ -1,0 +1,511 @@
+.tactile {
+  --phone-h: min(calc(100dvh - 13rem), 600px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  width: min(100%, 60rem);
+  margin: auto;
+  color: var(--cream, #f3e9d2);
+}
+
+/* The handset: rim, glass, speaker slot and the round home button. */
+.tactile__phone {
+  position: relative;
+  flex: none;
+  height: var(--phone-h);
+  aspect-ratio: 0.5;
+  border-radius: calc(var(--phone-h) * 0.075);
+  background: linear-gradient(135deg, #2b2e35, #0c0d11 50%, #1d1f25), #111;
+  box-shadow:
+    0 0 0 3px #b9bec7,
+    0 0 0 5px #6d727b,
+    0 30px 60px rgb(0 0 0 / 0.55),
+    0 0 90px rgb(143 198 255 / 0.18);
+}
+.tactile__speaker {
+  position: absolute;
+  top: 6.5%;
+  left: 40%;
+  width: 20%;
+  height: 1%;
+  border-radius: 4px;
+  background: #3a3d44;
+}
+.tactile__screen {
+  position: absolute;
+  inset: 13% 6% 15%;
+  overflow: hidden;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  background: #0d1424;
+  font: 400 calc(var(--phone-h) * 0.024) / 1.3 var(--font-ui);
+  color: #fff;
+}
+.tactile__home {
+  position: absolute;
+  bottom: 3.6%;
+  left: 50%;
+  width: 15%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border: 2px solid #3a3d44;
+  border-radius: 50%;
+  background: radial-gradient(circle, #15161a 55%, #08090c);
+  cursor: pointer;
+}
+.tactile__home::after {
+  content: '';
+  position: absolute;
+  inset: 32%;
+  border: 2px solid #6a6e76;
+  border-radius: 22%;
+}
+.tactile__bar {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0.25em 0.6em;
+  background: rgb(0 0 0 / 0.55);
+  font-size: 0.8em;
+  font-weight: 600;
+}
+.tactile__view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.8em;
+  overflow: auto;
+}
+.tactile__view[hidden] {
+  display: none;
+}
+
+/* Lock screen. */
+.tactile__view--lock {
+  padding: 0;
+  background:
+    radial-gradient(ellipse at 50% 70%, rgb(95 176 200 / 0.6), transparent 60%),
+    linear-gradient(#1f3f78, #2f6fa8 55%, #5fb0c8);
+  text-align: center;
+}
+.tactile__time {
+  margin: 0;
+  padding: 0.3em 0 0;
+  background: rgb(0 0 0 / 0.35);
+  font-size: 3.2em;
+  font-weight: 300;
+}
+.tactile__date {
+  margin: 0;
+  padding-bottom: 0.6em;
+  background: rgb(0 0 0 / 0.35);
+}
+.tactile__unlock {
+  position: relative;
+  margin: auto 1em 1em;
+  padding: 4px;
+  border-radius: 0.8em;
+  background: rgb(0 0 0 / 0.45);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.6);
+}
+.tactile__knob {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 3.2em;
+  height: 2.6em;
+  border: 0;
+  border-radius: 0.6em;
+  background: linear-gradient(#fdfdfd, #c9ccd2);
+  color: #6a6e76;
+  font: 700 1.2em/1 var(--font-ui);
+  cursor: grab;
+  touch-action: none;
+  transition: transform 300ms var(--ease, ease);
+}
+.tactile__knob.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+.tactile__shimmer {
+  position: absolute;
+  inset: 0 0 0 3.6em;
+  display: grid;
+  place-items: center;
+  font-size: 1em;
+  color: transparent;
+  background: linear-gradient(90deg, #777 0 40%, #fff 50%, #777 60% 100%) 0 0 / 300% 100%;
+  background-clip: text;
+  animation: tactile-shimmer 2.6s linear infinite;
+}
+@keyframes tactile-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* Home screen. */
+[data-view='home'] {
+  background:
+    radial-gradient(ellipse at 30% 20%, rgb(143 198 255 / 0.35), transparent 60%),
+    radial-gradient(ellipse at 80% 90%, rgb(240 160 112 / 0.3), transparent 55%),
+    linear-gradient(#14213d, #0d1424);
+}
+.tactile__apps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1em 0.4em;
+  margin: 0.6em 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tactile__apps button {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  gap: 0.35em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+.tactile__icon {
+  display: grid;
+  place-items: center;
+  width: 3.4em;
+  aspect-ratio: 1;
+  border-radius: 22%;
+  background: linear-gradient(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0) 50%), var(--c);
+  color: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.4);
+}
+.tactile__icon svg {
+  width: 62%;
+}
+
+/* Inside an app. */
+.tactile__view--app {
+  background: #eef0f4;
+  color: #1a1d24;
+}
+.tactile__app-title {
+  margin: -0.8em -0.8em 0.6em;
+  padding: 0.5em;
+  background: linear-gradient(#b7c3d6, #7d90ae);
+  color: #fff;
+  font-size: 1.05em;
+  text-align: center;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 0.3);
+  outline: none;
+}
+.tactile__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: #fff;
+  border-radius: 0.5em;
+}
+.tactile__list li + li {
+  border-top: 1px solid #dde0e6;
+}
+.tactile__list button {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: 100%;
+  min-height: 2.8em;
+  padding: 0 0.8em;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.tactile__call {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.5em;
+  background: linear-gradient(#2a3145, #0d1424);
+  color: #fff;
+}
+.tactile__call[hidden] {
+  display: none;
+}
+.tactile__call p {
+  margin: 0;
+}
+.tactile__call-name {
+  font-size: 1.5em;
+}
+.tactile__hangup {
+  margin-top: 1.5em;
+  padding: 0.7em 1.6em;
+  border: 0;
+  border-radius: 0.6em;
+  background: linear-gradient(#f07c7c, #c43b3b);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tactile__eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 1em;
+  height: 1em;
+}
+.tactile__eq i {
+  flex: 1;
+  height: 25%;
+  background: #f08a5a;
+}
+[aria-pressed='true'] .tactile__eq i {
+  animation: tactile-eq 700ms ease-in-out infinite alternate;
+}
+[aria-pressed='true'] .tactile__eq i:nth-child(2) {
+  animation-delay: -300ms;
+}
+[aria-pressed='true'] .tactile__eq i:nth-child(3) {
+  animation-delay: -500ms;
+}
+@keyframes tactile-eq {
+  to {
+    height: 100%;
+  }
+}
+.tactile__note {
+  margin: auto 0 0;
+  font-size: 0.8em;
+  color: #6a6e76;
+  text-align: center;
+}
+
+/* A whole newspaper page, shrunk to fit; a column zooms in. */
+.tactile__page {
+  flex: 1;
+  overflow: hidden;
+  border-radius: 0.3em;
+  background: #fff;
+}
+.tactile__paper {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6em;
+  padding: 0.6em;
+  transform-origin: 50% 0;
+  transition: transform 450ms var(--ease, ease);
+}
+.tactile__paper[data-zoomed='1'] {
+  transform: scale(2.6);
+  transform-origin: 0 0;
+}
+.tactile__paper[data-zoomed='2'] {
+  transform: scale(2.6);
+  transform-origin: 50% 0;
+}
+.tactile__paper[data-zoomed='3'] {
+  transform: scale(2.6);
+  transform-origin: 100% 0;
+}
+.tactile__masthead {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-bottom: 0.3em;
+  border-bottom: 2px solid #1a1d24;
+  font:
+    700 1.4em/1 Georgia,
+    serif;
+  text-align: center;
+}
+.tactile__column {
+  display: grid;
+  gap: 0.35em;
+  align-content: start;
+  padding: 0.2em;
+  border: 0;
+  border-radius: 0.2em;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: zoom-in;
+}
+.tactile__column b {
+  font:
+    700 0.75em/1.15 Georgia,
+    serif;
+}
+.tactile__column i {
+  height: 0.3em;
+  border-radius: 2px;
+  background: #c9ccd2;
+}
+.tactile__column i:nth-child(3n) {
+  width: 70%;
+}
+
+.tactile__photo {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0.3em;
+  touch-action: none;
+  cursor: grab;
+}
+.tactile__photo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center;
+}
+.tactile__zoom {
+  display: flex;
+  justify-content: center;
+  gap: 1em;
+  padding-top: 0.6em;
+}
+.tactile__zoom button {
+  width: 2.6em;
+  height: 2.6em;
+  border: 0;
+  border-radius: 50%;
+  background: #1a1d24;
+  color: #fff;
+  font: 700 1.2em/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.tactile__thread {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.tactile__thread li {
+  display: grid;
+  justify-items: start;
+  animation: tactile-pop 300ms var(--ease, ease) both;
+}
+.tactile__thread small {
+  font-size: 0.7em;
+  color: #6a6e76;
+}
+.tactile__thread span {
+  padding: 0.35em 0.8em;
+  border-radius: 1em;
+  background: #dfe2e8;
+}
+.tactile__thread .is-mine {
+  justify-items: end;
+}
+.tactile__thread .is-mine span {
+  background: linear-gradient(#8fd06a, #5fb24a);
+  color: #fff;
+}
+@keyframes tactile-pop {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+}
+.tactile__reply {
+  margin-top: 0.6em;
+  min-height: 2.6em;
+  border: 1px solid #c9ccd2;
+  border-radius: 1.3em;
+  background: #fff;
+  color: #1a1d24;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tactile__store {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.35em;
+}
+.tactile__store i {
+  aspect-ratio: 1;
+  border-radius: 22%;
+  background: hsl(var(--h) 65% 62%);
+  animation: tactile-pop 250ms var(--ease, ease) both;
+}
+.tactile__count {
+  margin: auto 0 0;
+  text-align: center;
+}
+.tactile__count b {
+  font-size: 1.6em;
+}
+
+/* The museum's side of the exhibit. */
+.tactile__side {
+  max-width: 24rem;
+}
+.tactile__kicker {
+  margin: 0;
+  font: 600 0.8rem/1 var(--font-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold, #d6ad62);
+}
+.tactile__title {
+  margin: 0.6rem 0;
+  font: 600 1.7rem/1.15 var(--font-display);
+}
+.tactile__text {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+.tactile__again[hidden] {
+  display: none;
+}
+.tactile__progress {
+  margin: 0 0 1rem;
+  color: var(--cream-dim, #cdbfa3);
+}
+.tactile__phone button:focus-visible {
+  outline: 3px solid #ffd98a;
+  outline-offset: 2px;
+}
+
+.tactile--still *,
+.tactile--still *::before,
+.tactile--still *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (max-width: 767px) {
+  .tactile {
+    --phone-h: min(56dvh, 520px);
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .tactile__side {
+    text-align: center;
+  }
+}

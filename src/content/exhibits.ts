@@ -7,6 +7,9 @@
  * computed.
  */
 import archives2046 from '../assets/artworks/2046-archives-avenir.svg';
+import crispr2012 from '../assets/artworks/2012-ciseaux-du-vivant.svg';
+import iphone2007 from '../assets/artworks/2007-premier-iphone.svg';
+import nuit2007 from '../assets/artworks/2007-nuit-de-l-info.svg';
 import { buildCollection } from './collection';
 import type { ExhibitEntry } from './types';
 
@@ -93,7 +96,74 @@ export const entries: ExhibitEntry[] = [
     },
     accent: '#9fb7e0',
   },
+  {
+    id: 'crispr-cas9',
+    year: 2012,
+    title: 'CRISPR-Cas9, les ciseaux du vivant',
+    shortDescription:
+      'En 2012, Emmanuelle Charpentier et Jennifer Doudna publient une méthode pour couper l’ADN à l’endroit exact que l’on a choisi.',
+    extendedDescription:
+      'L’outil vient des bactéries, qui s’en servent pour se défendre contre les virus. Une protéine, Cas9, est guidée par un court brin d’ARN jusqu’à la séquence d’ADN qui lui correspond, et la coupe. La cellule répare ensuite la coupure : on peut ainsi éteindre un gène, ou en corriger une lettre. La microbiologiste française Emmanuelle Charpentier et la biochimiste américaine Jennifer Doudna reçoivent le prix Nobel de chimie en 2020.',
+    whyItMatters:
+      'Parce qu’il devient possible de corriger le vivant lettre par lettre : en 2023, un premier traitement fondé sur CRISPR est autorisé contre la drépanocytose. Un tel pouvoir pose aussi de grandes questions éthiques.',
+    cover: {
+      src: crispr2012,
+      alt: 'Une double hélice d’ADN lumineuse, aux barreaux de couleur, tranchée en son milieu par une paire de ciseaux faits de lumière, dans une gerbe d’étincelles.',
+    },
+    media: {
+      type: 'game',
+      label: 'Mini-jeu : les ciseaux du vivant',
+      load: () => import('../exhibits/crispr-2012/index').then((m) => m.default),
+    },
+    accent: '#8ff0e0',
+    format: 'tall', // the SVG is 800 × 1350
+  },
+  // 2007 has two frames, filled in this order: December, then January.
+  {
+    id: 'premiere-nuit-de-l-info',
+    year: 2007,
+    title: 'La première Nuit de l’Info',
+    shortDescription:
+      'En décembre 2007, des étudiants passent pour la première fois une nuit entière à coder ensemble, du coucher au lever du soleil. Une tradition est née.',
+    extendedDescription:
+      'L’idée vient d’enseignants de Mulhouse et de Sophia Antipolis. Le principe n’a pas changé depuis : le premier jeudi de décembre, au coucher du soleil, un sujet national est dévoilé. Les équipes ont jusqu’à l’aube pour imaginer, coder et livrer une application web, et relever en chemin les défis proposés par des partenaires. En 2023, plus de 5 500 étudiants y participent.',
+    whyItMatters:
+      'Parce qu’on apprend mieux ensemble, et qu’une nuit suffit pour prouver qu’une idée tient debout. Ce musée lui-même est né d’une Nuit de l’Info : la vingtième, en 2026.',
+    cover: {
+      src: nuit2007,
+      alt: 'Une faculté la nuit, sous un croissant de lune : toutes ses fenêtres sont allumées et des étudiants y travaillent sur leurs ordinateurs. Une banderole « Nuit de l’Info » orne l’entrée, un scooter livre des pizzas, et l’aube rosit déjà l’horizon.',
+    },
+    media: {
+      type: 'component',
+      label: 'Une nuit en accéléré, du coucher au lever du soleil',
+      load: () => import('../exhibits/nuit-2007/index').then((m) => m.default),
+    },
+    accent: '#8fa8e8',
+    format: 'wide', // the SVG is 1440 × 800
+  },
+  {
+    id: 'premier-iphone',
+    year: 2007,
+    title: 'Le premier iPhone',
+    shortDescription:
+      'En janvier 2007, Steve Jobs présente l’iPhone ; il sort en juin. Un écran tactile remplace le clavier, et Internet entre dans la poche de tout le monde.',
+    extendedDescription:
+      'Le téléphone, le baladeur et le Web tiennent désormais dans un seul objet, piloté du bout des doigts : on fait défiler, on pince pour zoomer. Un an plus tard, la boutique d’applications ouvre, et chacun peut inventer de nouveaux usages. Pour une grande partie de l’humanité, le smartphone devient le premier ordinateur.',
+    whyItMatters:
+      'Parce qu’un simple geste du bout du doigt a ouvert Internet à des milliards de personnes, sur tous les continents.',
+    cover: {
+      src: iphone2007,
+      alt: 'Un téléphone à écran tactile lumineux, au centre ; tout autour, des mains aux couleurs de peau du monde entier le touchent du bout de l’index.',
+    },
+    media: {
+      type: 'component',
+      label: 'Un téléphone tactile à manipuler',
+      load: () => import('../exhibits/iphone-2007/index').then((m) => m.default),
+    },
+    accent: '#9fc4f0',
+    format: 'square', // the SVG is 1000 × 1000
+  },
 ];
 
-/** The full corridor: one exhibit per year of YEARS, 2046 → 2006. */
+/** The full corridor: one exhibit per slot of YEARS, 2046 → 2007. */
 export const collection = buildCollection(entries);

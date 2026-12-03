@@ -1,0 +1,208 @@
+.nuit {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(14rem, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+  width: min(100%, 72rem);
+  margin: auto;
+  color: var(--cream, #f3e9d2);
+}
+.nuit__view {
+  display: grid;
+  gap: 0.75rem;
+}
+.nuit__scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 14rem);
+  border-radius: var(--radius, 14px);
+  box-shadow: var(--shadow);
+}
+.nuit__room rect {
+  fill: #0b1020;
+  transition: fill 400ms;
+}
+.nuit__room.is-lit rect {
+  fill: #ffd99a;
+}
+.nuit__room.is-lit.is-screen rect {
+  fill: #a9c8f5;
+}
+.nuit__person {
+  fill: #141826;
+  opacity: 0;
+  transition: opacity 400ms;
+}
+.is-lit .nuit__person {
+  opacity: 1;
+}
+.nuit__hall {
+  fill: #ffd9a0;
+}
+.nuit__banner {
+  font:
+    700 13px/1 Georgia,
+    serif;
+  letter-spacing: 1.5px;
+  fill: #7a2f2f;
+}
+.nuit__editions {
+  fill: #fff6dc;
+  font: 600 13px/1 var(--font-ui);
+  text-anchor: middle;
+}
+.nuit__editions g {
+  opacity: 0;
+}
+.is-dawn .nuit__editions g {
+  animation: nuit-star 600ms calc(var(--i) * 110ms) both;
+}
+.nuit__editions .is-last {
+  fill: var(--gold-bright, #f1cf8a);
+  filter: drop-shadow(0 0 6px #f1cf8a);
+}
+@keyframes nuit-star {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.nuit__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.nuit__play {
+  min-width: 9.5rem;
+  min-height: 44px;
+  padding: 0 1.2rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(#f1cf8a, #d6ad62);
+  color: #1a1408;
+  font: 600 1rem/1 var(--font-ui);
+  cursor: pointer;
+}
+.nuit__slider {
+  flex: 1;
+  min-height: 44px;
+  accent-color: var(--gold, #d6ad62);
+}
+.nuit__time {
+  min-width: 4.5rem;
+  font: 600 1.25rem/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.nuit__side {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius, 14px);
+  background: rgb(15 26 46 / 0.6);
+}
+.nuit__side p {
+  margin: 0;
+}
+.nuit__kicker,
+.nuit__epilogue-title {
+  font: 600 0.8rem/1 var(--font-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold, #d6ad62);
+}
+.nuit__moment {
+  min-height: 5.5em;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.45;
+}
+.nuit__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nuit__steps button {
+  min-height: 32px;
+  padding: 0 0.55rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cream-dim, #cdbfa3);
+  font: 500 0.78rem/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.nuit__steps button.is-passed {
+  border-color: var(--gold, #d6ad62);
+  color: var(--cream, #f3e9d2);
+}
+.nuit__steps button[aria-current] {
+  background: var(--gold, #d6ad62);
+  color: #1a1408;
+}
+.nuit__totals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+}
+.nuit__totals div {
+  display: grid;
+  gap: 0.3rem;
+  text-align: center;
+}
+.nuit__totals dt {
+  font-size: 0.75rem;
+  color: var(--cream-dim, #cdbfa3);
+}
+.nuit__totals dd {
+  margin: 0;
+  font: 600 1.35rem/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.nuit__epilogue {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hairline);
+  line-height: 1.5;
+}
+.nuit__epilogue[hidden] {
+  display: none;
+}
+.nuit--still .nuit__room rect,
+.nuit--still .nuit__person {
+  transition: none;
+}
+.nuit--still .is-dawn .nuit__editions g {
+  animation: none;
+  opacity: 1;
+}
+
+@media (max-width: 900px) {
+  .nuit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nuit__controls {
+    gap: 0.6rem;
+  }
+  .nuit__play {
+    min-width: 0;
+  }
+  .nuit__slider {
+    min-width: 0;
+  }
+}

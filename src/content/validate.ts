@@ -8,7 +8,7 @@ const HEX_PATTERN = /^#[0-9a-fA-F]{6}$/;
 export function validateEntries(entries: readonly ExhibitEntry[]): string[] {
   const problems: string[] = [];
   const ids = new Set<string>();
-  const years = new Set<number>();
+  const perYear = new Map<number, number>();
 
   for (const entry of entries) {
     const where = `[${entry.id || '?'}]`;
@@ -16,11 +16,14 @@ export function validateEntries(entries: readonly ExhibitEntry[]): string[] {
     if (ids.has(entry.id)) problems.push(`${where} duplicate id`);
     ids.add(entry.id);
 
-    if (!YEARS.includes(entry.year)) {
+    const slots = YEARS.filter((year) => year === entry.year).length;
+    const count = (perYear.get(entry.year) ?? 0) + 1;
+    perYear.set(entry.year, count);
+    if (!slots) {
       problems.push(`${where} year ${entry.year} has no frame: add it to YEARS in collection.ts`);
+    } else if (count > slots) {
+      problems.push(`${where} duplicate year ${entry.year}: it has only ${slots} frame(s)`);
     }
-    if (years.has(entry.year)) problems.push(`${where} duplicate year ${entry.year}`);
-    years.add(entry.year);
 
     if (!entry.title.trim()) problems.push(`${where} missing title`);
     if (!entry.shortDescription.trim()) problems.push(`${where} missing shortDescription`);

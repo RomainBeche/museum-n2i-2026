@@ -6,17 +6,36 @@ import type { ExhibitEntry } from '../../src/content/types';
 import { validateEntries } from '../../src/content/validate';
 
 describe('collection', () => {
-  it('has twenty memories, from 2046 down to 2006, each year once', () => {
+  it('has twenty memories, from 2046 back to 2007', () => {
     expect(collection).toHaveLength(20);
     expect(collection[0]!.year).toBe(2046);
-    expect(collection.at(-1)!.year).toBe(2006);
+    expect(collection.at(-1)!.year).toBe(2007);
     expect(collection.map((e) => e.year)).toEqual(YEARS);
-    expect(new Set(YEARS).size).toBe(YEARS.length);
+    expect(new Set(collection.map((e) => e.id)).size).toBe(20);
     YEARS.forEach((year, i) => {
-      expect(year).toBeGreaterThanOrEqual(2006);
+      expect(year).toBeGreaterThanOrEqual(2007);
       expect(year).toBeLessThanOrEqual(2046);
-      if (i > 0) expect(year).toBeLessThan(YEARS[i - 1]!);
+      if (i > 0) expect(year).toBeLessThanOrEqual(YEARS[i - 1]!);
     });
+  });
+
+  it('hangs both 2007 memories, the Nuit de l’Info before the iPhone', () => {
+    expect(collection.slice(-2).map((e) => e.id)).toEqual([
+      'premiere-nuit-de-l-info',
+      'premier-iphone',
+    ]);
+  });
+
+  it('fills a year with two frames in the order its entries are written', () => {
+    const entry = (id: string): ExhibitEntry => ({
+      id,
+      year: 2030,
+      title: id,
+      shortDescription: 'Description',
+      media: { type: 'image', src: '/x.svg', alt: 'x' },
+    });
+    const built = buildCollection([entry('premier'), entry('second')], [2031, 2030, 2030]);
+    expect(built.map((e) => e.id)).toEqual(['souvenir-2031', 'premier', 'second']);
   });
 
   it('starts with the authored 2046 painting', () => {

@@ -45,6 +45,7 @@
 }
 .exhibit__cover {
   position: absolute;
+  pointer-events: none; /* it fades out above the media: never catch its clicks */
   max-width: min(80%, 40rem);
   transition: opacity var(--fade) var(--ease);
 }

@@ -16,18 +16,21 @@ async function openCorridor(page: Page) {
   await expect(page.locator('html')).toHaveClass(/corridor-ready/);
 }
 
-/** Waits until smooth scrolling has come to rest. */
+/** Waits until the walk has come to rest: the scroll has not moved for a full second. */
 async function settle(page: Page) {
+  let last = -1;
+  let still = 0;
   await expect
     .poll(
       async () => {
-        const a = await page.evaluate(() => window.scrollY);
-        await page.waitForTimeout(250);
-        return a === (await page.evaluate(() => window.scrollY));
+        const y = await page.evaluate(() => window.scrollY);
+        still = y === last ? still + 1 : 0;
+        last = y;
+        return still;
       },
-      { timeout: 10_000 },
+      { timeout: 15_000, intervals: [250] },
     )
-    .toBe(true);
+    .toBeGreaterThanOrEqual(4);
 }
 
 /** Jumps to an artwork through the year rail and waits until it can be entered. */

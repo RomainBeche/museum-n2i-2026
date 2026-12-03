@@ -164,10 +164,17 @@ export function buildFrames(exhibits: readonly Exhibit[]) {
   // One instanced mesh per frame shape and moulding.
   const materials = new Map<FrameStyle, MeshStandardMaterial>();
   const frameMeshes = new Map<string, InstancedMesh>();
-  const kindOf = (e: Exhibit) => `${e.corridor.frame.format}/${frameStyleFor(e.year)}`;
+  // Two paintings of the same year still get different mouldings.
+  const styles = new Map(
+    exhibits.map((e, i) => [
+      e,
+      frameStyleFor(e.year + exhibits.slice(0, i).filter((o) => o.year === e.year).length),
+    ]),
+  );
+  const kindOf = (e: Exhibit) => `${e.corridor.frame.format}/${styles.get(e)!}`;
   const frameSlot = exhibits.map((exhibit) => {
     const { width, height } = exhibit.corridor.frame;
-    const style = frameStyleFor(exhibit.year);
+    const style = styles.get(exhibit)!;
     const kind = kindOf(exhibit);
     let mesh = frameMeshes.get(kind);
     if (!mesh) {

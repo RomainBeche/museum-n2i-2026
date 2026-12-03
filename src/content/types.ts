@@ -36,7 +36,7 @@ export type MediaType = ExhibitMedia['type'];
 export interface ExhibitEntry {
   /** Stable, URL-safe identifier. */
   id: string;
-  /** One exhibit per year listed in YEARS (collection.ts). */
+  /** A year listed in YEARS (collection.ts), once per frame it has there. */
   year: number;
   title: string;
   shortDescription: string;

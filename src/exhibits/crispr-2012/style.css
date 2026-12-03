@@ -1,0 +1,265 @@
+.crispr {
+  --cyan: #8ff0e0;
+  display: grid;
+  gap: 1.1rem;
+  width: min(100%, 56rem);
+  margin: auto;
+  color: var(--cream, #f3e9d2);
+  text-align: center;
+}
+.crispr__head p {
+  margin: 0;
+}
+.crispr__level {
+  font: 600 0.85rem/1 var(--font-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+.crispr__hint {
+  margin-top: 0.5rem !important;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.45;
+}
+.crispr__lab {
+  padding: 1.25rem clamp(0.5rem, 2vw, 1.5rem) 1.5rem;
+  border: 1px solid rgb(143 240 224 / 0.25);
+  border-radius: var(--radius, 14px);
+  background:
+    radial-gradient(ellipse at 50% 40%, rgb(95 214 194 / 0.12), transparent 70%), rgb(6 10 28 / 0.6);
+}
+.crispr__track {
+  --cell: calc(100% / var(--n));
+  position: relative;
+  padding-top: 2.9rem;
+  font-size: clamp(0.62rem, 1.9vw, 1rem);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.crispr__strand {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+}
+/* The sugar-phosphate backbone of each strand. */
+.crispr__strand::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #7ee8d8, #5fb2f0);
+}
+.crispr__strand--top::before {
+  top: -4px;
+}
+.crispr__strand--bottom {
+  margin-top: 0.3rem;
+  opacity: 0.6;
+}
+.crispr__strand--bottom::before {
+  bottom: -4px;
+  background: linear-gradient(90deg, #f6d28a, #f09a6a);
+}
+.crispr__base {
+  display: grid;
+  place-items: center;
+  height: 2.1em;
+  margin: 0 1px;
+  border-radius: 4px;
+  font: 700 1em/1 var(--font-ui);
+  color: #0a1220;
+  transition:
+    transform 500ms var(--ease, ease),
+    box-shadow 300ms;
+}
+.crispr__base--A {
+  background: #6fd3a8;
+}
+.crispr__base--T {
+  background: #f07c7c;
+}
+.crispr__base--C {
+  background: #7fa8f5;
+}
+.crispr__base--G {
+  background: #f5cf6b;
+}
+.crispr__base.is-pam {
+  box-shadow:
+    0 0 0 2px #fff4d0,
+    0 0 12px #f5cf6b;
+}
+.is-cut .is-left {
+  transform: translateX(-0.45em);
+}
+.is-cut .is-right {
+  transform: translateX(0.45em);
+}
+.crispr__base.is-fixed {
+  box-shadow:
+    0 0 0 2px #fff4d0,
+    0 0 18px #f1cf8a;
+}
+.crispr__base.is-scar {
+  background: repeating-linear-gradient(135deg, #3a4057 0 4px, #59607a 4px 8px);
+  color: #e9e3d2;
+}
+
+/* Cas9: a window carrying its guide RNA, plus room for the PAM after it. */
+.crispr__cas9 {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(var(--pos) * var(--cell));
+  width: calc((var(--guide) + 3) * var(--cell));
+  height: calc(2.9rem + 2.1em + 0.35rem);
+  border: 2px solid rgb(143 240 224 / 0.55);
+  border-radius: 0.9rem;
+  background: rgb(143 240 224 / 0.1);
+  transition:
+    left 160ms var(--ease, ease),
+    border-color 200ms,
+    box-shadow 200ms;
+}
+.crispr__cas9:focus-visible {
+  outline: 3px solid var(--cream, #f3e9d2);
+  outline-offset: 4px;
+}
+.crispr__cas9.is-ready {
+  border-color: #e8fffb;
+  box-shadow: 0 0 24px rgb(143 240 224 / 0.6);
+}
+.crispr__cas9.is-wrong {
+  animation: crispr-shake 380ms;
+}
+@keyframes crispr-shake {
+  25% {
+    translate: -6px 0;
+  }
+  50% {
+    translate: 5px 0;
+  }
+  75% {
+    translate: -3px 0;
+  }
+}
+.crispr__guide {
+  position: absolute;
+  top: 0.45rem;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--guide), minmax(0, 1fr));
+  width: calc(var(--guide) / (var(--guide) + 3) * 100%);
+}
+.crispr__guide span {
+  display: grid;
+  place-items: center;
+  height: 1.9em;
+  margin: 0 1px;
+  border-radius: 4px;
+  border: 1px dashed rgb(240 124 124 / 0.7);
+  font: 700 1em/1 var(--font-ui);
+  color: rgb(243 233 210 / 0.6);
+  transition:
+    background 200ms,
+    color 200ms;
+}
+.crispr__guide span.is-matched {
+  border: 1px solid transparent;
+  background: rgb(143 240 224 / 0.85);
+  color: #0a1220;
+}
+.crispr__pam {
+  position: absolute;
+  top: 0.45rem;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: calc(3 / (var(--guide) + 3) * 100%);
+  height: 1.9em;
+  font: 600 0.85em/1 var(--font-ui);
+  letter-spacing: 0.08em;
+  color: #f5cf6b;
+}
+
+/* The scissors of light snapping shut at the cut. */
+.crispr__blades {
+  position: absolute;
+  top: 2.4rem;
+  left: calc(var(--cut) * var(--cell));
+  width: 0;
+  height: calc(4.2em + 1.2rem);
+  pointer-events: none;
+  opacity: 0;
+}
+.crispr__blades i {
+  position: absolute;
+  inset: 0 auto 0 -2px;
+  width: 4px;
+  border-radius: 4px;
+  background: linear-gradient(#fff0, #fff 30%, #e8fffb 70%, #fff0);
+  box-shadow: 0 0 14px #8ff0e0;
+}
+.is-cut .crispr__blades {
+  opacity: 1;
+}
+.is-cut .crispr__blades i:first-child {
+  animation: crispr-blade-a 420ms var(--ease, ease) both;
+}
+.is-cut .crispr__blades i:last-child {
+  animation: crispr-blade-b 420ms var(--ease, ease) both;
+}
+@keyframes crispr-blade-a {
+  from {
+    rotate: -35deg;
+  }
+}
+@keyframes crispr-blade-b {
+  from {
+    rotate: 35deg;
+  }
+}
+
+.crispr__controls,
+.crispr__after {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.crispr__move,
+.crispr__cut {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 1.2rem;
+  border: 1px solid rgb(143 240 224 / 0.5);
+  border-radius: 999px;
+  background: rgb(143 240 224 / 0.08);
+  color: inherit;
+  font: 600 1rem/1 var(--font-ui);
+  cursor: pointer;
+}
+.crispr__cut {
+  background: linear-gradient(#e8fffb, #8ff0e0);
+  color: #0a1220;
+}
+.crispr__move:disabled,
+.crispr__cut:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.crispr__status {
+  min-height: 3em;
+  margin: 0 auto;
+  max-width: 44rem;
+  line-height: 1.55;
+}
+.crispr--still *,
+.crispr--still *::before {
+  transition: none !important;
+  animation: none !important;
+}

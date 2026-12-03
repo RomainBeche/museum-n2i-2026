@@ -1,7 +1,7 @@
 /** All French interface strings, in one place. */
 export const copy = {
   museumTitle: 'Musée des Réussites de l’Humanité',
-  museumPeriod: '2046 — 2006',
+  museumPeriod: '2046 — 2007',
   introPremise:
     'Vous revenez de 2046. Le voyage n’a duré qu’un instant, mais vos souvenirs du futur commencent déjà à s’effacer. Ce musée les conserve : des réussites bien réelles, des inventions encore à venir, et les histoires humaines qui les ont rendues possibles.',
   introStart: 'Commencer la visite',

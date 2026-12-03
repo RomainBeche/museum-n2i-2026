@@ -4,8 +4,8 @@
 > déjà à s’effacer. Ce musée les conserve.
 
 Projet réalisé pour **La Nuit de l’Info 2026**. Un couloir de musée en vue subjective, parcouru en
-faisant défiler la page. On remonte le temps de **2046 à 2006** : 20 tableaux de formats variés, un
-par année retenue, alternés à gauche et à droite et décalés pour qu’aucun ne fasse face à un autre. En
+faisant défiler la page. On remonte le temps de **2046 à 2007** : 20 tableaux de formats variés, un
+par année retenue (deux pour 2007), alternés à gauche et à droite et décalés pour qu’aucun ne fasse face à un autre. En
 approchant d’une œuvre, la caméra se tourne doucement vers elle. Un clic l’ouvre en plein écran (image,
 vidéo, page interactive, mini-jeu ou composant sur mesure), avec un cartel d’informations que l’on peut
 masquer. Les cadres dorés varient d’un tableau à l’autre (quatre profils de moulure). Seuls les deux
@@ -14,9 +14,17 @@ couloir, une très vieille porte en bois, vermoulue et couverte de toiles d’ar
 noire qui compte les souvenirs retrouvés. Elle ne s’ouvre jamais deux fois de suite de la même façon. Et le musée garde un secret pour qui cherche à remonter encore plus loin…
 
 - **Démo :** https://romainbeche.github.io/museum-n2i-2026/
-- **Contenu :** seul 2046 possède une vraie peinture. Les autres années affichent une toile « souvenir
-  à restaurer » portant l’année, et 2045, 2043, 2041 et 2040 montrent un exemple de chaque type de média. Tout
-  est fait pour être remplacé (voir [Ajouter ou remplacer une œuvre](#ajouter-ou-remplacer-une-œuvre)).
+- **Contenu :** quatre souvenirs ont leur vraie peinture et leur expérience :
+  - 2046, « Les archives d’un avenir désirable » (image) ;
+  - 2012, « CRISPR-Cas9, les ciseaux du vivant » : un mini-jeu où l’on guide Cas9 le long de l’ADN
+    jusqu’à sa cible, pour couper puis choisir comment la cellule répare ;
+  - 2007, « La première Nuit de l’Info » : une nuit entière en accéléré, du coucher au lever du soleil,
+    avec son carnet de bord, puis les vingt éditions qui s’allument à l’aube ;
+  - 2007, « Le premier iPhone » : un téléphone à manipuler (glisser pour déverrouiller, pincer pour
+    zoomer, six applications qui racontent ce qui a changé).
+
+  Les autres années affichent une toile « souvenir à restaurer » portant l’année, et 2045, 2043, 2041
+  et 2040 montrent un exemple de chaque type de média. Tout est fait pour être remplacé (voir [Ajouter ou remplacer une œuvre](#ajouter-ou-remplacer-une-œuvre)).
 
 ## Sommaire
 
@@ -101,7 +109,8 @@ src/
     validate.ts             Vérification des données (exécutée par les tests)
     copy.ts                 Tous les textes de l’interface, en français
   assets/artworks/          Peintures SVG originales
-  exhibits/                 Modules interactifs (mini-jeu, composant), chargés à la demande
+  exhibits/                 Modules interactifs, chargés à la demande : démos, crispr-2012,
+                            nuit-2007, iphone-2007
   state/store.ts            État de la visite (petit store observable)
   navigation/
     timeline.ts             Défilement → position et orientation de la caméra (fonction pure)
@@ -117,8 +126,10 @@ tests/e2e/                  Playwright
 
 ## Ajouter ou remplacer une œuvre
 
-Le couloir compte 20 années, listées dans `YEARS` (`src/content/collection.ts`) : 2046, 2006 et 18
-années tirées au hasard entre les deux, une fois pour toutes. Chacune a déjà son cadre. **Remplacer
+Le couloir compte 20 cadres, listés dans `YEARS` (`src/content/collection.ts`) : de 2046 à 2007,
+l’année de la première Nuit de l’Info, les autres années ayant été tirées au hasard une fois pour
+toutes. Une année peut avoir deux cadres : il suffit de l’écrire deux fois dans `YEARS` (c’est le cas
+de 2007), et ses entrées les remplissent dans l’ordre où elles sont écrites. **Remplacer
 une toile « souvenir à restaurer », c’est ajouter une entrée pour cette année** dans
 `src/content/exhibits.ts`. La position dans le couloir (mur gauche ou droit, distance) est calculée à
 partir de la place de l’année dans la liste : rien d’autre à régler.
@@ -126,7 +137,7 @@ partir de la place de l’année dans la liste : rien d’autre à régler.
 ```ts
 {
   id: 'villes-qui-respirent',        // identifiant unique, en kebab-case
-  year: 2035,                        // une seule œuvre par année
+  year: 2035,                        // une œuvre par cadre de cette année
   title: 'Les villes qui respirent',
   shortDescription: 'Texte court affiché sur le cartel.',
   extendedDescription: 'Texte plus long (facultatif).',
@@ -256,16 +267,18 @@ obligatoires) et signale ce qui ne va pas.
 ## Tests
 
 ```bash
-npm test           # 66 tests unitaires
+npm test           # 78 tests unitaires
 npm run test:e2e   # 10 scénarios Playwright sur le build de production
 ```
 
-- **Unitaires :** données (20 années de 2046 à 2006, alternance des murs, aucun cadre face à un autre, formats
+- **Unitaires :** données (20 cadres de 2046 à 2007, deux pour 2007, alternance des murs, aucun cadre face à un autre, formats
   variés, cadres au-dessus de la cimaise, remplacement d’une toile, validation), trajectoire de la
   caméra, vitesse de marche plafonnée, plafonniers allumés, store, ouverture/fermeture (position de
   défilement et focus préservés), rendu de chaque type de média et nettoyage, pièce finale et
   décompte des souvenirs, ouvertures de la porte (fermée au départ, passage libre à la fin),
-  raccourcis clavier, frise, mouvement réduit.
+  raccourcis clavier, frise, mouvement réduit ; les trois expériences de 2012 et 2007 (chaque niveau
+  du jeu CRISPR a une seule bonne coupe, la nuit va du coucher au lever du soleil, le téléphone se
+  déverrouille et ouvre ses six applications).
 - **De bout en bout :** démarrage sans erreur console, ouverture/fermeture au même endroit, visite au
   clavier seul, les cinq types de média, clic sur un tableau, défilement très rapide freiné, porte et
   pièce finale, secret, mouvement réduit, mobile (même couloir, pas de débordement horizontal).
@@ -307,3 +320,5 @@ sur chaque push et pull request.
 
 Code sous licence [MIT](LICENSE). Police Fraunces sous licence SIL Open Font License. Peintures,
 textures et médias de démonstration : créations originales du projet, générées par code.
+« iPhone » est une marque d’Apple Inc. Le téléphone de l’exposition est un dessin original, et ce
+projet n’a aucun lien avec Apple.
