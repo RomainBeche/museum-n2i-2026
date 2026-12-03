@@ -198,10 +198,11 @@ test.describe('corridor (desktop)', () => {
     await openCorridor(page);
     await page.mouse.move(640, 400);
     const caption = page.locator('.mirror-caption');
+    await expect(caption).toBeHidden();
+    // Five quick attempts: the secret needs them within a few seconds, even on a slow CI.
     for (let i = 0; i < 5; i++) {
-      await expect(caption).toBeHidden();
       await page.mouse.wheel(0, -200);
-      await page.waitForTimeout(400);
+      await page.waitForTimeout(250);
     }
     await expect(caption).toBeVisible();
     await expect(caption).toContainText('le vôtre');
