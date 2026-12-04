@@ -1,3 +1,5 @@
+import chevronLeft from 'bootstrap-icons/icons/chevron-left.svg?raw';
+import chevronRight from 'bootstrap-icons/icons/chevron-right.svg?raw';
 import { copy } from '../content/copy';
 import type { Exhibit } from '../content/types';
 import type { AppState, Store } from '../state/store';
@@ -38,10 +40,10 @@ export function createHud(
     </nav>
     <div class="controls">
       <button type="button" class="button button--round" data-action="previous" aria-label="${copy.previous}">
-        <span aria-hidden="true">‹</span>
+        <span aria-hidden="true">${chevronLeft}</span>
       </button>
       <button type="button" class="button button--round" data-action="next" aria-label="${copy.next}">
-        <span aria-hidden="true">›</span>
+        <span aria-hidden="true">${chevronRight}</span>
       </button>
     </div>
     <button type="button" class="hint" data-action="enter" hidden>

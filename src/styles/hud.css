@@ -113,6 +113,20 @@
   display: flex;
   gap: 0.5rem;
 }
+.controls .button {
+  border-color: transparent;
+  background: none;
+  backdrop-filter: none;
+  transition: color 200ms;
+}
+.controls .button:hover {
+  color: var(--gold-bright);
+}
+.controls svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
 
 /* « Entrer dans l'œuvre » */
 .hint {
