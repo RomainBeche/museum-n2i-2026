@@ -1,12 +1,18 @@
 import './simple.css';
 
 /**
- * Shared frame for the simpler exhibits: a visual on the left, a side panel
- * with a kicker, the controls and a polite live status on the right.
+ * Shared frame for the lighter exhibits: a large scene on the left, which is
+ * the thing to play with, and a short text panel with a live status.
  */
-export function stage(host: HTMLElement, kicker: string, visual: string, side: string) {
+export function stage(
+  host: HTMLElement,
+  kicker: string,
+  visual: string,
+  side: string,
+  wide = false,
+) {
   host.innerHTML = `
-    <div class="simple">
+    <div class="simple${wide ? ' simple--wide' : ''}">
       <div class="simple__visual">${visual}</div>
       <div class="simple__side">
         <p class="simple__kicker">${kicker}</p>
@@ -19,19 +25,61 @@ export function stage(host: HTMLElement, kicker: string, visual: string, side: s
   return { root, say: (text: string) => (status.textContent = text) };
 }
 
-/** Marks one button of a group as the pressed one. */
-export function press(buttons: Iterable<HTMLButtonElement>, chosen: HTMLButtonElement) {
-  for (const b of buttons) b.setAttribute('aria-pressed', String(b === chosen));
-}
-
 /** Calls `fn` with the element matching `selector` that was clicked inside `root`. */
-export function onClick<T extends HTMLElement = HTMLButtonElement>(
-  root: HTMLElement,
+export function onClick<T extends Element = HTMLElement>(
+  root: Element,
   selector: string,
-  fn: (el: T) => void,
+  fn: (el: T, event: MouseEvent) => void,
 ) {
   root.addEventListener('click', (event) => {
     const el = (event.target as Element).closest<T>(selector);
-    if (el && root.contains(el)) fn(el);
+    if (el && root.contains(el)) fn(el, event as MouseEvent);
+  });
+}
+
+export const clamp = (v: number, min = 0, max = 1) =>
+  Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : min;
+
+/** Pointer position inside `el`, from 0 to 1 on each axis. */
+export function pointerIn(el: Element, event: { clientX: number; clientY: number }) {
+  const r = el.getBoundingClientRect();
+  return {
+    x: clamp((event.clientX - r.left) / r.width),
+    y: clamp((event.clientY - r.top) / r.height),
+  };
+}
+
+/**
+ * Press and drag on `el`: `move` gets the pointer position (0 to 1) while the
+ * pointer is down, `end` runs on release.
+ */
+export function drag(el: Element, move: (p: { x: number; y: number }) => void, end?: () => void) {
+  let down = false;
+  el.addEventListener('pointerdown', (event) => {
+    const e = event as PointerEvent;
+    down = true;
+    (el as HTMLElement).setPointerCapture?.(e.pointerId);
+    move(pointerIn(el, e));
+  });
+  el.addEventListener('pointermove', (event) => down && move(pointerIn(el, event as PointerEvent)));
+  for (const type of ['pointerup', 'pointercancel'])
+    el.addEventListener(type, () => {
+      if (!down) return;
+      down = false;
+      end?.();
+    });
+}
+
+/** Arrow keys on a focusable element: calls `nudge` with the direction. */
+export function arrows(el: Element, nudge: (dx: number, dy: number) => void, enter?: () => void) {
+  el.addEventListener('keydown', (event) => {
+    const e = event as KeyboardEvent;
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[
+      e.key
+    ];
+    if (d) nudge(d[0]!, d[1]!);
+    else if ((e.key === 'Enter' || e.key === ' ') && enter) enter();
+    else return;
+    e.preventDefault();
   });
 }

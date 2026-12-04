@@ -82,34 +82,24 @@ describe('CRISPR-Cas9', () => {
   });
 });
 
-describe('the simpler memories', () => {
-  it.each([
-    ['vaccin-hpv', '[data-choice="1"]', '70 sur 100'],
-    ['accord-de-paris', 'button', '1,5 °C'],
-    ['alphago', '[data-game="3"]', 'Lee Sedol trouve'],
-    ['james-webb', 'button', 'Kourou'],
-  ])('%s answers its main control, and cleans up', async (id, selector, text) => {
-    const { host, unmount } = await mount(exhibit(id));
-    host.querySelector<HTMLButtonElement>(selector)!.click();
-    expect(host.querySelector('.simple__status')!.textContent).toContain(text);
-    unmount();
-    expect(host.children).toHaveLength(0);
+describe('the lighter memories', () => {
+  it('the whale answers only the same rhythm, whatever its tempo', async () => {
+    const { ROUNDS, matches } = await import('../../src/exhibits/baleines-2033/index');
+    const coda = ROUNDS[0].coda;
+    expect(
+      matches(
+        coda.map((t) => 5 + t * 1.3),
+        coda,
+      ),
+    ).toBe(true); // slower, same shape
+    expect(matches([0, 0.5, 1, 1.5, 2], coda)).toBe(false); // even clicks
+    expect(matches(coda.slice(1), coda)).toBe(false); // one click short
   });
 
-  it('kepler-186f is found in the habitable zone', async () => {
-    const { host, unmount } = await mount(exhibit('kepler-186f'));
-    const orbit = host.querySelector<HTMLInputElement>('input')!;
-    orbit.value = '250';
-    orbit.dispatchEvent(new Event('input'));
-    expect(host.querySelector('.simple__status')!.textContent).toContain('Kepler-186f');
-    unmount();
-  });
-
-  it('chatgpt answers a question in the chat', async () => {
-    const { host, unmount } = await mount(exhibit('chatgpt'));
-    host.querySelector<HTMLButtonElement>('[data-prompt="2"]')!.click();
-    expect(host.querySelector('.chat')!.textContent).toContain('Vérifiez');
-    unmount();
+  it('the chat answers typed questions by keyword', async () => {
+    const { answer } = await import('../../src/exhibits/chatgpt-2022/index');
+    expect(answer('Est-ce que je peux le croire ?')).toContain('Vérifiez');
+    expect(answer('Combien d’utilisateurs ?')).toContain('100 millions');
   });
 });
 

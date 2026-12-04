@@ -91,6 +91,10 @@
 .rail__item:has([aria-current='true']) + .rail__item .rail__year {
   opacity: 0;
 }
+/* …but a year pointed at or focused always shows, neighbours included. */
+.rail__list .rail__button:is(:hover, :focus-visible) .rail__year {
+  opacity: 1;
+}
 .rail__button[aria-current='true'] .rail__year {
   opacity: 1;
   color: var(--gold-bright);

@@ -16,11 +16,14 @@ import { createFinalRoom } from './ui/FinalRoom';
 import { createHud } from './ui/Hud';
 import { bindKeyboard } from './ui/keyboard';
 import { onReducedMotionChange, prefersReducedMotion } from './utils/motion';
+import { watchForNewVersion } from './utils/staleVersion';
 
 if (import.meta.env.DEV) {
   const problems = validateEntries(entries);
   if (problems.length) console.warn('Exhibit data problems:\n' + problems.join('\n'));
 }
+
+watchForNewVersion();
 
 const corridorHost = document.getElementById('corridor-host')!;
 const track = document.getElementById('scroll-track')!;

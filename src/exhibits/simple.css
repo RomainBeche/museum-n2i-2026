@@ -1,24 +1,42 @@
 .simple {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(14rem, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr);
   gap: 1.25rem;
   align-items: center;
-  width: min(100%, 64rem);
+  width: min(100%, 72rem);
   margin: auto;
   color: var(--cream, #f3e9d2);
+}
+/* A wide scene sits above its text. */
+.simple--wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+.simple--wide .simple__side {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
 }
 .simple__visual {
   display: grid;
   place-items: center;
-  min-height: 18rem;
   border-radius: var(--radius, 14px);
   overflow: hidden;
 }
-.simple__visual svg {
+.simple__visual > svg,
+.simple__visual > div {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: calc(100dvh - 14rem);
+  max-height: calc(100dvh - 9rem);
+}
+.simple__visual svg[tabindex],
+.simple__visual [role='application'] {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+.simple__visual :focus-visible {
+  outline: 3px solid var(--cream, #f3e9d2);
+  outline-offset: -3px;
 }
 .simple__side {
   display: grid;
@@ -43,268 +61,388 @@
   font-family: var(--font-display);
   font-size: 1.1rem;
 }
-.simple__buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.simple__buttons .button[aria-pressed='true'] {
-  background: var(--gold, #d6ad62);
-  color: #1a1408;
-}
 .simple__note {
   font-size: 0.85rem;
   color: var(--cream-dim, #cdbfa3);
 }
+svg text {
+  font-family: var(--font-ui);
+}
 
-/* 2006 — one hundred cancers, some of them prevented. */
-.vaccin__grid {
-  display: grid;
+/* 2006 — a hundred girls to vaccinate. */
+.vaccin {
+  display: grid !important;
   grid-template-columns: repeat(10, 1fr);
   gap: 6px;
-  width: min(100%, 24rem);
+  width: min(100%, 30rem) !important;
   padding: 1rem;
-}
-.vaccin__grid span {
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #8a3a5e;
-  transition: background 300ms var(--ease, ease);
-}
-.vaccin__grid span.is-protected {
-  background: #ffe3b0;
-  box-shadow: 0 0 8px #ffe3b0;
-}
-
-/* 2015 — the curve bends when the gavel falls. */
-.paris path,
-.paris rect {
-  transition: opacity 800ms var(--ease, ease);
-}
-.paris.is-adopted .paris__goal {
-  opacity: 1;
-}
-.paris.is-adopted .paris__band {
-  opacity: 0.2;
-}
-.paris.is-adopted .paris__before {
-  opacity: 0.35;
-}
-
-/* 2016 — five games. */
-.go__games {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.6rem;
-  width: 100%;
-  padding: 1rem;
-}
-.go__games button {
-  display: grid;
-  gap: 0.4rem;
-  place-items: center;
-  min-height: 7rem;
-  border: 1px solid var(--hairline);
   border-radius: var(--radius, 14px);
-  background: #c99a5a;
-  color: #1a1408;
-  font: 600 0.9rem/1.2 var(--font-ui);
-  cursor: pointer;
+  background: radial-gradient(circle, #1d2f48, #0b1a2a);
 }
-.go__games button::before {
-  content: '';
-  width: 2.2rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #666, #111);
-  opacity: 0.25;
+.vaccin span {
+  aspect-ratio: 3 / 4;
+  border-radius: 50% 50% 30% 30%;
+  background: #3a4a62;
+  transition:
+    background 300ms,
+    box-shadow 300ms;
 }
-.go__games button[data-winner='alphago']::before {
-  opacity: 1;
-  box-shadow: 0 0 12px #8fd6ff;
+.vaccin span.is-vaccinated,
+.vaccin span.is-boosted {
+  background: #f2b8c6;
 }
-.go__games button[data-winner='lee']::before {
-  opacity: 1;
-  background: radial-gradient(circle at 35% 35%, #fff, #bbb);
-}
-.go__score {
-  font: 600 1.6rem/1 var(--font-display);
-  font-variant-numeric: tabular-nums;
+.vaccin span.is-safe {
+  background: #ffe3b0;
+  box-shadow: 0 0 10px #ffe3b0;
 }
 
-/* 2021 — eighteen golden segments. */
-.webb polygon {
-  fill: #2a2c38;
+/* 2014 — the habitable zone. */
+.kepler__zone {
+  fill: #8fe0a0;
+  opacity: 0.14;
+}
+.kepler__ball {
+  fill: #4a8ac0;
+  transition: fill 300ms;
+}
+.kepler[data-state='hot'] .kepler__ball {
+  fill: #c86a4a;
+}
+.kepler[data-state='cold'] .kepler__ball {
+  fill: #dfeaf4;
+}
+
+/* 2015 — pull the curve down. */
+.paris__band {
+  fill: #8fe0a0;
+  opacity: 0.18;
+}
+.paris__future {
+  stroke: #e0482a;
+}
+.paris[data-state='ok'] .paris__future,
+.paris[data-state='adopted'] .paris__future {
+  stroke: #8fe0a0;
+}
+.paris[data-state='adopted'] .paris__future {
+  stroke-dasharray: none;
+}
+.paris__handle {
+  fill: #f6c96a;
+  stroke: #1a1408;
+  stroke-width: 2;
+}
+.paris[data-state='adopted'] .paris__handle {
+  fill: #8fe0a0;
+}
+
+/* 2016 — the go board. */
+.go {
+  max-width: 34rem;
+}
+.go__stone--b,
+.go__stone--ai {
+  fill: #111;
+}
+.go__stone--w {
+  fill: #f4f1ea;
+}
+.go__stone--guess {
+  fill: #f4f1ea;
+  opacity: 0.6;
+}
+.go__stone--ai {
+  stroke: #8fd6ff;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 6px #8fd6ff);
+}
+.go__cursor {
+  fill: none;
+  stroke: #8fd6ff;
+  stroke-width: 2;
+}
+.go__label {
+  fill: #1a1408;
+  font: 700 12px/1 var(--font-ui);
+}
+.go__game circle {
+  fill: #2a2438;
+  stroke: #cdbfa3;
+  stroke-dasharray: 3 3;
+}
+.go__game text {
+  fill: #cdbfa3;
+  font-size: 10px;
+}
+.go__game[data-winner='alphago'] circle {
+  fill: #111;
+  stroke: #8fd6ff;
+  stroke-dasharray: none;
+}
+.go__game[data-winner='lee'] circle {
+  fill: #f4f1ea;
+  stroke: none;
+}
+
+/* 2021 — unfold the telescope. */
+.webb__hex {
+  fill: #e2b04a;
   stroke: #5a3a10;
   stroke-width: 2;
-  transition: fill 500ms var(--ease, ease);
+  transition: transform 150ms;
 }
-.webb.is-unfolded polygon {
-  fill: #e2b04a;
+.webb__hex--left {
+  transform: translateX(calc((1 - var(--wings, 0)) * 52px))
+    scaleY(calc(0.4 + var(--wings, 0) * 0.6));
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: calc(0.5 + var(--wings, 0) * 0.5);
+}
+.webb__hex--right {
+  transform: translateX(calc((var(--wings, 0) - 1) * 52px))
+    scaleY(calc(0.4 + var(--wings, 0) * 0.6));
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: calc(0.5 + var(--wings, 0) * 0.5);
+}
+.webb__layer {
+  fill: #c9a0d8;
+  opacity: 0.45;
+  transform: scaleX(calc(0.15 + var(--shield, 0) * 0.85));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.webb.is-done .webb__hex {
+  filter: drop-shadow(0 0 4px #f6c96a);
 }
 
-/* 2022 — a chat window. */
+/* 2022 — a chat window to type into. */
 .chat {
-  display: grid;
-  align-content: start;
-  gap: 0.6rem;
-  width: min(100%, 34rem);
-  height: min(24rem, calc(100dvh - 16rem));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 1rem;
+  display: grid !important;
+  grid-template-rows: 1fr auto;
+  width: min(100%, 36rem) !important;
+  height: min(26rem, calc(100dvh - 12rem));
   border-radius: var(--radius, 14px);
   background: #f4f1ea;
   color: #1a1d24;
+  overflow: hidden;
 }
-.chat p {
+.chat__log {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.chat__log p {
   max-width: 85%;
   margin: 0;
   padding: 0.6rem 0.8rem;
   border-radius: 14px;
   background: #cfe8d8;
 }
-.chat p.is-question {
+.chat__log p.is-question {
   justify-self: end;
   background: #dfe6f2;
 }
-.chat__cursor {
-  justify-self: start;
-  width: 0.5rem;
-  height: 1.2rem;
-  background: #1a1d24;
-  animation: chat-blink 1s steps(1) infinite;
+.chat__log p.chat__hello {
+  justify-self: center;
+  background: none;
+  color: #6a6e76;
 }
-@keyframes chat-blink {
-  50% {
-    opacity: 0;
-  }
+.chat__chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
 }
-
-@media (max-width: 900px) {
-  .simple {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .go__games button {
-    min-height: 5rem;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .chat__cursor {
-    animation: none;
-  }
-}
-
-.simple__range {
-  width: 100%;
-  min-height: 44px;
-  accent-color: var(--gold, #d6ad62);
-}
-
-/* 2028 — a harbour floor to clean. */
-.turbino {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 400 / 240;
-  background: linear-gradient(transparent 78%, #3a3a2e 78%), linear-gradient(#2a7a9a, #06202f);
-}
-.turbino.is-clean {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 14px, #5fbf7a88 14px 18px) bottom / 100% 34%
-      no-repeat,
-    linear-gradient(transparent 78%, #3a3a2e 78%),
-    linear-gradient(#2a7a9a, #06202f);
-}
-.turbino__item {
-  position: absolute;
-  width: 44px;
-  height: 44px;
-  margin: -22px 0 0 -22px;
-  border: 0;
+.chat__chip {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #c9ccd2;
+  border-radius: 999px;
   cursor: pointer;
 }
-.turbino__debris {
-  border-radius: 10px;
-  background: radial-gradient(circle, #d65a4a 0 35%, #c9a46a 36% 58%, transparent 60%);
+.chat__chip:hover {
+  background: #fff;
+}
+.chat__form {
+  display: flex;
+  align-items: center;
+  margin: 0.75rem;
+  padding: 0 0.4rem 0 1rem;
+  border: 1px solid #c9ccd2;
+  border-radius: 999px;
+  background: #fff;
+}
+.chat__input {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  font: inherit;
+  outline: none;
+}
+.chat__send {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #1a1d24;
+  color: #fff;
+}
+
+/* 2028 — steer Mr Turbino. */
+.turbino__debris rect {
+  fill: #d65a4a;
+  stroke: #c9a46a;
+  stroke-width: 2;
   transition:
-    transform 500ms var(--ease, ease),
+    transform 500ms,
     opacity 500ms;
 }
-.turbino__debris.is-gone {
-  transform: translateY(-140%) scale(0.2);
+.turbino__debris.is-gone rect {
+  transform: translateY(-40px) scale(0.2);
   opacity: 0;
 }
 .turbino__fish {
-  background: none;
-  animation: turbino-swim 4s ease-in-out infinite alternate;
+  fill: #ffd59a;
 }
-.turbino__fish::before {
-  content: '';
-  position: absolute;
-  inset: 14px 6px;
-  border-radius: 50% 40% 40% 50%;
-  background: #ffd59a;
-  clip-path: polygon(0 0, 75% 0, 100% 50%, 75% 100%, 0 100%, 15% 50%);
+.turbino__grass path {
+  stroke: #5fbf7a;
+  stroke-width: 3;
+  fill: none;
+  transform: scaleY(0);
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transition: transform 1.5s var(--ease, ease);
 }
-@keyframes turbino-swim {
-  to {
-    transform: translateX(30px);
-  }
+.turbino.is-clean .turbino__grass path {
+  transform: scaleY(1);
+}
+.turbino__intake {
+  fill: #dff6ff;
+  opacity: 0.12;
+}
+.turbino[data-paused] .turbino__intake {
+  fill: #ffd59a;
+  opacity: 0.25;
 }
 .turbino__ports {
-  position: absolute;
-  inset: auto 0 40% 0;
-  margin: 0;
-  text-align: center;
-  font: 600 2.4rem/1 var(--font-display);
-  text-shadow: 0 2px 12px #000;
-}
-.turbino__ports[hidden] {
-  display: none;
-}
-/* 2031 — one object at a time. */
-.ville {
-  display: grid;
-  place-items: center;
-  gap: 1rem;
-  width: 100%;
-  min-height: 16rem;
-  padding: 1.5rem;
-  text-align: center;
-  background: linear-gradient(#9fd0f0, #6fbf6a);
-  color: #1a1408;
-}
-.ville__object {
-  margin: 0;
-  font: 600 1.5rem/1.3 var(--font-display);
+  fill: #fff6dc;
+  font: 600 18px/1 var(--font-display);
+  paint-order: stroke;
+  stroke: #06202f;
+  stroke-width: 4px;
 }
 
-/* 2032 — five villages, one classroom. */
-.paludisme {
-  display: grid;
+/* 2031 — drag objects into their second life. */
+.ville {
+  display: grid !important;
   gap: 1rem;
+  padding: 1rem;
+  background: linear-gradient(#9fd0f0, #f6e3b8);
+  color: #1a1408;
+}
+.ville__street {
+  display: flex;
+  align-items: end;
+  gap: 1rem;
+  min-height: 5rem;
+}
+.ville__landfill {
+  display: grid;
+  place-items: end center;
+  width: 9rem;
+  height: 5rem;
+}
+.ville__landfill span {
+  display: grid;
+  place-items: center;
   width: 100%;
+  height: calc(var(--left, 1) * 100%);
+  min-height: 1.5rem;
+  border-radius: 50% 50% 0 0;
+  background: #7a6a58;
+  color: #f4f1ea;
+  font-size: 0.75rem;
+  transition: height 500ms;
 }
-.paludisme__map {
-  position: relative;
-  aspect-ratio: 16 / 7;
-  border-radius: var(--radius, 14px);
-  background: radial-gradient(ellipse at 40% 60%, #6f9a4a, #3f6a3a 60%, #2a4a2a);
+.ville__jobs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.paludisme__village {
-  position: absolute;
-  min-height: 36px;
-  padding: 0 0.7rem;
-  border: 2px solid #f3e9d2;
-  border-radius: 999px;
-  background: #7a2f2f;
-  color: #f3e9d2;
-  font: 600 0.8rem/1 var(--font-ui);
-  transform: translate(-50%, -50%);
-  cursor: pointer;
+.ville__jobs li {
+  padding: 0.3rem 0.6rem;
+  border-top: 4px solid #c0563a;
+  background: #fff6dc;
+  font-size: 0.8rem;
 }
-.paludisme__village.is-done {
-  background: #4f9a5a;
+.ville__card {
+  justify-self: center;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 0.8rem 1.2rem;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.25);
+  font: 600 1rem/1.3 var(--font-display);
+  text-align: center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.ville__card span {
+  font-size: 2.2rem;
+}
+.ville__card.is-dragging {
+  cursor: grabbing;
+  z-index: 2;
+}
+.ville__bins {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+.ville__bin {
+  display: grid;
+  place-items: center;
+  min-height: 4.5rem;
+  border: 2px dashed #3f8a4a;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.5);
+  font: 600 0.9rem/1 var(--font-ui);
+}
+.ville__bin.is-over {
+  border-style: solid;
+  background: #cfe8d8;
+}
+
+/* 2032 — the drone and the classroom. */
+.paludisme {
+  display: grid !important;
+  gap: 1rem;
+}
+.paludisme__village path {
+  fill: #7a2f2f;
+  stroke: #f3e9d2;
+  stroke-width: 2;
+}
+.paludisme__village text {
+  fill: #fff6dc;
+  font-size: 11px;
+}
+.paludisme__village.is-done path {
+  fill: #8fe0a0;
+}
+.paludisme__drone {
+  transition: transform 1.2s var(--ease, ease);
 }
 .paludisme__class {
   display: grid;
@@ -320,244 +458,287 @@
   background: radial-gradient(circle at 50% 35%, #c68642 0 30%, #f2c36b 31%);
 }
 
-/* 2033 — codas, drawn as dots. */
-.baleines {
-  display: grid;
-  place-items: center;
-  gap: 1.5rem;
-  width: 100%;
-  min-height: 16rem;
-  background: linear-gradient(#1f4f7a, #030a18);
+/* 2033 — tap the rhythm on the whale. */
+.baleines__eye {
+  fill: #8fe8ff;
 }
-.coda {
-  position: relative;
-  display: block;
-  width: 8rem;
-  height: 1rem;
+.baleines.is-tap .baleines__eye {
+  animation: baleines-tap 300ms;
 }
-.coda i {
-  position: absolute;
-  top: 0.25rem;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: #8fe8ff;
+@keyframes baleines-tap {
+  from {
+    fill: #fff;
+    transform: scale(1.6);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
 }
-.baleines__replies .button {
-  min-width: 10rem;
+.baleines__hydrophone {
+  cursor: pointer;
 }
-
-.ville__landfill {
-  display: flex;
-  align-items: end;
-  width: 10rem;
-  height: 4rem;
+.baleines__click {
+  fill: #8fe8ff;
 }
-.ville__landfill span {
-  width: 100%;
-  border-radius: 50% 50% 0 0;
-  background: #7a6a58;
-  transition: height 500ms var(--ease, ease);
+.baleines__tap {
+  fill: #ffd59a;
+  transform: translateY(26px);
 }
-.ville__jobs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ville__jobs li {
-  padding: 0.25rem 0.6rem;
-  border-radius: 999px;
-  background: #fff6dc;
-  font-size: 0.8rem;
-}
-.baleines__round,
 .baleines__time {
-  margin: 0;
-  font: 600 1rem/1 var(--font-ui);
-}
-.horloge {
-  width: min(100%, 22rem);
-}
-.horloge__question {
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-}
-.mars__tasks {
-  display: grid;
-  gap: 0.4rem;
-  margin: 0;
-  padding-left: 1.2rem;
-}
-.mars__tasks .is-done {
-  text-decoration: line-through;
-}
-.hiver__gauge {
-  position: relative;
-  width: 80%;
-  height: 0.8rem;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #f08a5a, #8fc4f0, #3a5aa0);
-}
-.hiver__band {
-  position: absolute;
-  inset: -4px auto -4px 60%;
-  width: 15%;
-  border: 2px solid #f3e9d2;
-  border-radius: 6px;
-}
-.hiver__needle {
-  position: absolute;
-  top: -8px;
-  width: 4px;
-  height: calc(100% + 16px);
-  background: #f3e9d2;
-}
-.organe {
-  max-width: 20rem;
-  background: radial-gradient(circle, #3a2c18, #14101e);
+  fill: #cdbfa3;
+  font-size: 12px;
 }
 
-/* 2035 — the night as bars, the dream on a screen. */
+/* 2035 — scrub the night. */
 .nuits {
-  display: grid;
-  gap: 1rem;
-  width: 100%;
-  padding: 1rem;
+  display: grid !important;
+  gap: 0.75rem;
 }
 .nuits__screen {
   display: grid;
   place-items: center;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 7;
   border: 4px solid var(--gold, #d6ad62);
-  background: radial-gradient(circle, hsl(var(--hue, 240) 60% 55%), #0c0a1e);
-  font: 600 1.3rem/1 var(--font-display);
-}
-.nuits__bars {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  align-items: end;
-  gap: 4px;
-}
-.nuits__bars button {
-  display: grid;
-  gap: 4px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--cream-dim, #cdbfa3);
-  font: 500 0.75rem/1 var(--font-ui);
-  cursor: pointer;
-}
-.nuits__bars span {
-  height: calc(1rem + var(--depth) * 1.2rem);
-  border-radius: 4px;
-  background: #6a5ab0;
+  border-radius: 6px;
+  background: radial-gradient(circle, hsl(var(--hue, 240) 50% 45%), #0c0a1e);
 }
 .nuits__screen p {
   max-width: 80%;
   margin: 0;
   text-align: center;
-  font-size: 1.05rem;
-  line-height: 1.4;
+  font: 500 1.1rem/1.4 var(--font-display);
 }
-.nuits__bars .is-flagged span {
-  background: #f08a5a;
+.nuits__flag {
+  fill: #f08a5a;
+  opacity: 0;
 }
-.nuits__bars [aria-current] span {
-  outline: 2px solid var(--cream, #f3e9d2);
+.nuits__graph.is-found .nuits__flag {
+  opacity: 0.3;
+}
+.nuits__head {
+  stroke: #f3e9d2;
+  stroke-width: 2;
 }
 
-/* 2039 — a slowing heart. */
-.hiver {
-  display: grid;
-  place-items: center;
-  gap: 1rem;
-  width: 100%;
-  min-height: 16rem;
-  background: radial-gradient(circle, #1f3a4a, #0a1420);
+/* 2036 — turn the sun around the day. */
+.horloge {
+  max-width: 26rem;
 }
-.hiver__heart {
-  font-size: 5rem;
-  color: #f08a8a;
-  animation: hiver-beat 1s ease-in-out infinite;
+.horloge__sun {
+  fill: #f6c96a;
+  stroke: #fff6dc;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 6px #f6c96a);
+}
+.horloge__profile {
+  fill: #f3e9d2;
+  font: 600 20px/1 var(--font-display);
+}
+.horloge__wake {
+  fill: #cdbfa3;
+  font-size: 11px;
+}
+
+/* 2037 — the first hours on Mars. */
+.mars__glow {
+  fill: #fff6dc;
+  opacity: 0;
+}
+.mars__spot.is-next .mars__glow {
+  animation: mars-glow 1.4s ease-in-out infinite;
+}
+@keyframes mars-glow {
+  50% {
+    opacity: 0.45;
+  }
+}
+.mars__flag {
+  opacity: 0.25;
+}
+.mars.has-flag .mars__flag {
+  opacity: 1;
+}
+.mars__astro {
+  transition: transform 1s var(--ease, ease);
+}
+.mars__message {
+  fill: #f6c96a;
+}
+.mars__clock {
+  fill: #1a1408;
+  font: 600 16px/1 var(--font-ui);
+}
+
+/* 2039 — the capsule. */
+.hiver__frost {
+  fill: #e8f6ff;
+  opacity: calc(var(--frost, 0) * 0.8);
+}
+.hiver__capsule {
+  cursor: pointer;
+}
+.hiver__monitor {
+  cursor: pointer;
+}
+.hiver__beat {
+  animation: hiver-beat var(--beat, 1s) linear infinite;
 }
 @keyframes hiver-beat {
-  15% {
-    transform: scale(1.2);
-  }
-  30% {
-    transform: scale(1);
+  50% {
+    opacity: 0.2;
   }
 }
-.hiver__vitals {
-  margin: 0;
-  font: 600 1.3rem/1 var(--font-display);
-  font-variant-numeric: tabular-nums;
+.hiver__vitals,
+.hiver__days {
+  fill: #8fe8a0;
+  font-size: 12px;
+}
+.hiver__gauge rect:first-child {
+  fill: #263552;
+}
+.hiver__band {
+  fill: none;
+  stroke: #8fc4f0;
+  stroke-width: 2;
+}
+.hiver__needle {
+  fill: #f3e9d2;
+}
+.hiver__gauge text {
+  fill: #cdbfa3;
+  font-size: 11px;
 }
 
-/* 2045 — fifty-year projections. */
-.parlement {
-  display: grid;
-  gap: 0.8rem;
-  width: 100%;
-  padding: 1.5rem;
-  background: radial-gradient(circle at 50% 0, #1f2a40, #07080f);
+/* 2042 — rub the outline. */
+.organe {
+  max-width: 28rem;
+  background: radial-gradient(circle, #3a2c18, #14101e);
 }
-.parlement__axis {
-  display: grid;
-  grid-template-columns: 7rem 1fr;
-  align-items: center;
+.organe__pick rect {
+  fill: #2a2438;
 }
-.parlement__axis i.is-negative {
-  background: #f08a5a;
+.organe__pick path {
+  fill: #c68642;
+  opacity: 0.6;
 }
-.parlement__axis i {
-  justify-self: center;
-  width: var(--width, 0);
-  min-width: 2.2rem;
-  padding: 0.2rem;
-  border-radius: 6px;
-  background: #8fe0a0;
-  color: #1a1408;
-  font: 600 0.8rem/1 var(--font-ui);
-  font-style: normal;
-  text-align: center;
+.organe__pick.is-chosen rect {
+  stroke: #f6c96a;
+  stroke-width: 6;
+}
+.organe.is-done .organe__flesh {
+  filter: drop-shadow(0 0 8px #f6c96a);
 }
 
-/* 2046 — the counter and the ice. */
-.pacte {
-  display: grid;
-  place-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  min-height: 16rem;
-  padding: 1rem;
-  background: linear-gradient(#8fc4f0, #3a6a9a);
+/* 2045 — the chamber. */
+.parlement__ai {
+  fill: #e8f4ff;
+  filter: drop-shadow(0 0 6px #cfe8ff);
 }
-.pacte p {
-  margin: 0;
+.parlement.is-computing .parlement__ai {
+  animation: parlement-think 1.2s ease-in-out infinite alternate;
 }
-.pacte__year {
-  font: 600 1.2rem/1 var(--font-ui);
+@keyframes parlement-think {
+  to {
+    fill: #8fc4f0;
+  }
 }
-.pacte__ppm {
-  font: 600 2.6rem/1 var(--font-display);
-  font-variant-numeric: tabular-nums;
+.parlement__card rect,
+.parlement__promise rect {
+  fill: #f4f1ea;
+  stroke: #d6ad62;
+  stroke-width: 2;
+  cursor: pointer;
 }
-.pacte__ice {
-  width: calc(var(--ice, 1) * 14rem);
-  height: 2.5rem;
-  border-radius: 50%;
-  background: #f4f8ff;
+.parlement__card.is-chosen rect {
+  fill: #ffe3b0;
+  stroke-width: 4;
+}
+.parlement__card text,
+.parlement__promise text {
+  fill: #1a1408;
+  font: 600 13px/1 var(--font-ui);
+  pointer-events: none;
+}
+.parlement__side rect {
+  fill: rgb(143 224 160 / 0.15);
+  stroke: #8fe0a0;
+  cursor: pointer;
+}
+.parlement__side[data-holds='0'] rect {
+  fill: rgb(240 138 90 / 0.15);
+  stroke: #f08a5a;
+}
+.parlement__side text,
+.parlement__gauges text,
+.parlement__vote {
+  fill: #f3e9d2;
+  font-size: 14px;
+}
+.parlement__track {
+  fill: #263552;
+}
+.parlement__bar {
+  fill: #8fe0a0;
+}
+.parlement__bar.is-negative {
+  fill: #f08a5a;
+}
+.parlement__crowd {
+  cursor: pointer;
+}
+.parlement__crowd circle {
+  fill: #2a2c3a;
+}
+
+/* 2046 — the floe and the bear. */
+.pacte__floe {
+  fill: #eef6fb;
+  stroke: #b8d4e6;
+  stroke-width: 3;
+  transition: transform 200ms;
+}
+.pacte__bear {
+  fill: #f6efdc;
+  stroke: #2a3a4a;
+  stroke-width: 2;
+}
+.pacte__readout {
+  fill: #1a2a3a;
+  font: 600 15px/1 var(--font-ui);
+}
+.pacte__mark {
+  fill: #0f1a2e;
+  stroke: #cdbfa3;
+  stroke-width: 1.5;
+}
+.pacte__mark.is-passed {
+  fill: #f6c96a;
+}
+.pacte__head {
+  stroke: #f6c96a;
+  stroke-width: 2;
+}
+.pacte__axis {
+  fill: #cdbfa3;
+  font-size: 10px;
+}
+.pacte.is-repaired .pacte__floe {
+  fill: #fff;
+  filter: drop-shadow(0 0 6px #fff);
+}
+
+@media (max-width: 900px) {
+  .simple,
+  .simple--wide .simple__side {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hiver__heart,
-  .turbino__fish {
+  .mars__spot.is-next .mars__glow {
+    animation: none;
+    opacity: 0.4;
+  }
+  .hiver__beat,
+  .parlement.is-computing .parlement__ai {
     animation: none;
   }
 }

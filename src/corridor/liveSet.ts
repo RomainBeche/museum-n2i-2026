@@ -1,3 +1,4 @@
+import { reloadForNewVersion } from '../utils/staleVersion';
 import {
   CanvasTexture,
   Color,
@@ -27,7 +28,9 @@ const MAX_TEXTURE_SIZE = 2048;
  * on-screen size, which left part of the painting empty.
  */
 async function loadCover(src: string): Promise<CanvasTexture> {
-  const blob = await (await fetch(src)).blob();
+  const response = await fetch(src);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const blob = await response.blob();
   const url = URL.createObjectURL(blob);
   try {
     const image = new Image();
@@ -114,7 +117,10 @@ export function createLiveSet(
         paintingMaterial.color.set(0xffffff);
         paintingMaterial.needsUpdate = true;
       })
-      .catch((error: unknown) => console.warn('Painting unavailable', exhibit.cover.src, error));
+      .catch((error: unknown) => {
+        console.warn('Painting unavailable', exhibit.cover.src, error);
+        reloadForNewVersion();
+      });
 
     void fontsReady.then(() => {
       if (entry.disposed) return;

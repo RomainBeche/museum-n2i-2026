@@ -1,107 +1,77 @@
 import type { ExhibitModule } from '../../content/types';
-import { onClick, stage } from '../simple';
+import { arrows, drag, stage } from '../simple';
 
 /**
- * « Le village sans horloge »: three questions find your chronotype, then
- * the dial shows the day the village gives you.
+ * « Le village sans horloge »: drag the sun around a 24-hour dial to the time
+ * you would wake up with no alarm. The day reshapes around it, and tells which
+ * body clock you have.
  */
-export const QUESTIONS = [
-  {
-    q: 'Sans réveil, à quelle heure vous réveillez-vous ?',
-    a: ['Avant 6 h', 'Vers 8 h', 'Après 10 h'],
-  },
-  {
-    q: 'Quand avez-vous les idées les plus claires ?',
-    a: ['Le matin', 'En début d’après-midi', 'Le soir'],
-  },
-  { q: 'Un dîner entre amis à 22 h, c’est…', a: ['Bien trop tard', 'Parfait', 'Un peu tôt'] },
-] as const;
-export const PROFILES = [
-  {
-    label: 'Alouette',
-    wake: 5,
-    work: [6, 13],
-    sleep: 21,
-    text: 'Vous êtes une alouette : debout à 5 h, au travail à 6 h, au lit à 21 h. La boulangerie et l’équipe du matin de l’hôpital comptent sur vous.',
-  },
-  {
-    label: 'Colibri',
-    wake: 7,
-    work: [9, 16],
-    sleep: 23,
-    text: 'Vous êtes un colibri, le rythme le plus courant : debout à 7 h, au lit à 23 h.',
-  },
-  {
-    label: 'Hibou',
-    wake: 11,
-    work: [14, 21],
-    sleep: 3,
-    text: 'Vous êtes un hibou : debout à 11 h, au travail l’après-midi, au lit à 3 h. Avant, on vous réveillait à 7 h ; ici, plus jamais.',
-  },
-] as const;
-/** Scores 0–6 → profile: mostly early answers make an alouette. */
-export const profileFor = (score: number) => PROFILES[score <= 1 ? 0 : score <= 4 ? 1 : 2]!;
-
-const arc = (from: number, to: number) => {
-  const p = (h: number) => {
-    const a = (h / 24) * 2 * Math.PI - Math.PI / 2;
-    return `${(100 + 80 * Math.cos(a)).toFixed(1)} ${(100 + 80 * Math.sin(a)).toFixed(1)}`;
+export function dayFor(wake: number) {
+  const profile = wake <= 5.5 ? 'Alouette' : wake <= 8.5 ? 'Colibri' : 'Hibou';
+  return {
+    profile,
+    sleep: (wake + 16) % 24,
+    work: [(wake + 1.5) % 24, (wake + 8.5) % 24] as const,
   };
-  return `M${p(from)} A80 80 0 ${(to - from + 24) % 24 > 12 ? 1 : 0} 1 ${p(to)}`;
+}
+const TEXT: Record<string, string> = {
+  Alouette:
+    'Une alouette : vous commencez à l’aube. La boulangerie et l’équipe du matin de l’hôpital comptent sur vous.',
+  Colibri: 'Un colibri, le rythme le plus courant : le village vous ressemble.',
+  Hibou:
+    'Un hibou : avant, on vous réveillait à 7 h et vous dormiez mal. Ici, plus personne ne vous réveille.',
 };
+const pointAt = (h: number, r: number) => {
+  const a = (h / 24) * 2 * Math.PI - Math.PI / 2;
+  return { x: 120 + r * Math.cos(a), y: 120 + r * Math.sin(a) };
+};
+const arc = (from: number, to: number) => {
+  const a = pointAt(from, 86);
+  const b = pointAt(to, 86);
+  return `M${a.x.toFixed(1)} ${a.y.toFixed(1)} A86 86 0 ${(to - from + 24) % 24 > 12 ? 1 : 0} 1 ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+};
+const fmt = (h: number) => `${Math.floor(h)} h${h % 1 ? ' 30' : ''}`;
 
 const horloge: ExhibitModule = {
   mount(host) {
     const { root, say } = stage(
       host,
       'Votre horloge intérieure',
-      `<svg class="horloge" viewBox="0 0 200 200" role="img" aria-label="Une journée de 24 heures">
-        <circle cx="100" cy="100" r="80" fill="none" stroke="#263552" stroke-width="18"/>
-        <path class="horloge__sleep" fill="none" stroke="#6a5ab0" stroke-width="18"/>
-        <path class="horloge__work" fill="none" stroke="#f2c36b" stroke-width="18"/>
-        <text class="horloge__label" x="100" y="106" text-anchor="middle" fill="#f3e9d2" font-size="16">?</text>
-        <g fill="#cdbfa3" font-size="10" text-anchor="middle"><text x="100" y="12">0 h</text><text x="194" y="104">6 h</text><text x="100" y="198">12 h</text><text x="6" y="104">18 h</text></g>
+      `<svg class="horloge" viewBox="0 0 240 240" tabindex="0" role="slider" aria-label="Heure de réveil naturelle" aria-valuemin="3" aria-valuemax="13">
+        <circle cx="120" cy="120" r="86" fill="none" stroke="#263552" stroke-width="20"/>
+        <path class="horloge__sleep" fill="none" stroke="#6a5ab0" stroke-width="20"/>
+        <path class="horloge__work" fill="none" stroke="#f2c36b" stroke-width="20"/>
+        <g fill="#cdbfa3" font-size="10" text-anchor="middle"><text x="120" y="16">0 h</text><text x="232" y="124">6 h</text><text x="120" y="236">12 h</text><text x="8" y="124">18 h</text></g>
+        <text class="horloge__profile" x="120" y="116" text-anchor="middle"></text>
+        <text class="horloge__wake" x="120" y="136" text-anchor="middle"></text>
+        <circle class="horloge__sun" r="13"/>
       </svg>`,
-      `<p>Ici, pas d’horaire imposé : chacun vit à son rythme. Trouvons le vôtre. <span class="simple__note">Violet : sommeil. Or : travail.</span></p>
-       <p class="horloge__question"></p>
-       <div class="simple__buttons horloge__answers"></div>`,
+      '<p>Ici, pas d’horaire imposé : chacun vit à son rythme. Faites tourner le soleil jusqu’à l’heure où vous vous réveilleriez sans réveil. <span class="simple__note">Violet : sommeil. Or : travail.</span></p>',
     );
-    const question = root.querySelector('.horloge__question')!;
-    const answers = root.querySelector('.horloge__answers')!;
-    let step = 0;
-    let score = 0;
-    const ask = () => {
-      const current = QUESTIONS[step];
-      if (current) {
-        question.textContent = `${step + 1}/3 — ${current.q}`;
-        answers.innerHTML = current.a
-          .map(
-            (a, i) =>
-              `<button class="button button--ghost" type="button" data-answer="${i}">${a}</button>`,
-          )
-          .join('');
-        return;
-      }
-      const p = profileFor(score);
-      root.querySelector('.horloge__sleep')!.setAttribute('d', arc(p.sleep, p.wake));
-      root.querySelector('.horloge__work')!.setAttribute('d', arc(p.work[0], p.work[1]));
-      root.querySelector('.horloge__label')!.textContent = p.label;
-      question.textContent = '';
-      answers.innerHTML =
-        '<button class="button button--primary" type="button" data-again>Refaire le test</button>';
-      say(`${p.text} Dans le quartier, les burn-out ont reculé d’un tiers.`);
+    const svg = root.querySelector<SVGSVGElement>('.horloge')!;
+    let wake = 7;
+    const set = (h: number) => {
+      wake = Math.round(Math.min(13, Math.max(3, h)) * 2) / 2;
+      const d = dayFor(wake);
+      root.querySelector('.horloge__sleep')!.setAttribute('d', arc(d.sleep, wake));
+      root.querySelector('.horloge__work')!.setAttribute('d', arc(d.work[0], d.work[1]));
+      const sun = pointAt(wake, 86);
+      root.querySelector('.horloge__sun')!.setAttribute('cx', sun.x.toFixed(1));
+      root.querySelector('.horloge__sun')!.setAttribute('cy', sun.y.toFixed(1));
+      root.querySelector('.horloge__profile')!.textContent = d.profile;
+      root.querySelector('.horloge__wake')!.textContent = `réveil à ${fmt(wake)}`;
+      svg.setAttribute('aria-valuenow', String(wake));
+      svg.setAttribute('aria-valuetext', `${fmt(wake)}, ${d.profile}`);
+      say(
+        `${TEXT[d.profile]} Au lit à ${fmt(d.sleep)}, au travail de ${fmt(d.work[0])} à ${fmt(d.work[1])}. Dans le quartier, les burn-out ont reculé d’un tiers.`,
+      );
     };
-    onClick(root, '[data-answer]', (b) => {
-      score += Number(b.dataset.answer);
-      step++;
-      ask();
+    drag(svg, (p) => {
+      const angle = Math.atan2(p.y - 0.5, p.x - 0.5) + Math.PI / 2;
+      set(((angle / (2 * Math.PI)) * 24 + 24) % 24);
     });
-    onClick(root, '[data-again]', () => {
-      step = score = 0;
-      say('');
-      ask();
-    });
-    ask();
+    arrows(svg, (dx, dy) => set(wake + (dx || dy) * 0.5));
+    set(wake);
     return () => host.replaceChildren();
   },
 };

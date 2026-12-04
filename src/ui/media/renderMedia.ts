@@ -1,3 +1,4 @@
+import { reloadForNewVersion } from '../../utils/staleVersion';
 import { copy } from '../../content/copy';
 import type { Exhibit } from '../../content/types';
 
@@ -101,6 +102,7 @@ export function renderMedia(
         })
         .catch((error: unknown) => {
           console.warn(`Exhibit ${exhibit.id} failed to load`, error);
+          if (reloadForNewVersion()) return;
           status.textContent = copy.mediaError;
         });
       return {

@@ -1,7 +1,7 @@
 import type { ExhibitModule } from '../../content/types';
-import { stage } from '../simple';
+import { arrows, drag, stage } from '../simple';
 
-/** « Une autre Terre ? »: move a planet around a red dwarf to find where water stays liquid. */
+/** « Une autre Terre ? »: drag the planet away from its red dwarf to find where water stays liquid. */
 const ZONE = { from: 150, to: 265 };
 export const KEPLER_186F = 250;
 
@@ -18,24 +18,28 @@ const kepler: ExhibitModule = {
     const { root, say } = stage(
       host,
       'À 500 années-lumière',
-      `<svg viewBox="0 0 400 220" role="img" aria-label="Une naine rouge, sa zone habitable et une planète">
+      `<svg class="kepler" viewBox="0 0 400 220" tabindex="0" role="slider" aria-label="Distance de la planète à son étoile" aria-valuemin="90" aria-valuemax="380">
         <rect width="400" height="220" fill="#07060c"/>
-        <rect x="${ZONE.from}" width="${ZONE.to - ZONE.from}" height="220" fill="#8fe0a0" opacity=".14"/>
-        <text x="${(ZONE.from + ZONE.to) / 2}" y="24" fill="#8fe0a0" font-size="12" text-anchor="middle">zone habitable</text>
-        <circle cy="110" r="70" fill="#e0482a"/>
-        <circle class="kepler__planet" cx="210" cy="110" r="10" fill="#4a8ac0"/>
+        <rect class="kepler__zone" x="${ZONE.from}" width="${ZONE.to - ZONE.from}" height="220"/>
+        <text x="${(ZONE.from + ZONE.to) / 2}" y="22" fill="#8fe0a0" font-size="12" text-anchor="middle">zone habitable</text>
+        <circle cy="110" r="70" fill="#e0482a"/><circle cy="110" r="90" fill="#e0482a" opacity=".15"/>
+        <g class="kepler__planet"><circle r="22" fill="none" stroke="#f3e9d2" stroke-dasharray="3 4" opacity=".5"/><circle class="kepler__ball" r="11"/></g>
       </svg>`,
-      `<p>Kepler-186f tourne autour d’une naine rouge, plus petite et plus froide que le Soleil. Déplacez la planète pour trouver où l’eau peut rester liquide.</p>
-       <input class="kepler__orbit" type="range" min="90" max="380" value="210" aria-label="Distance à l’étoile" style="width:100%;min-height:44px;accent-color:var(--gold)">`,
+      '<p>Kepler-186f tourne autour d’une naine rouge, plus petite et plus froide que le Soleil. Attrapez la planète et déplacez-la : où l’eau peut-elle rester liquide ?</p>',
     );
-    const planet = root.querySelector('.kepler__planet')!;
-    const orbit = root.querySelector<HTMLInputElement>('.kepler__orbit')!;
-    const render = () => {
-      planet.setAttribute('cx', orbit.value);
-      say(describeOrbit(Number(orbit.value)));
+    const svg = root.querySelector<SVGSVGElement>('.kepler')!;
+    const planet = root.querySelector<SVGGElement>('.kepler__planet')!;
+    let x = 110;
+    const set = (v: number) => {
+      x = Math.round(Math.min(380, Math.max(90, v)));
+      planet.setAttribute('transform', `translate(${x} 110)`);
+      svg.setAttribute('aria-valuenow', String(x));
+      svg.dataset.state = x < ZONE.from ? 'hot' : x > ZONE.to ? 'cold' : 'ok';
+      say(describeOrbit(x));
     };
-    orbit.addEventListener('input', render);
-    render();
+    drag(svg, (p) => set(p.x * 400));
+    arrows(svg, (dx) => set(x + dx * 10));
+    set(x);
     return () => host.replaceChildren();
   },
 };

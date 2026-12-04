@@ -112,14 +112,16 @@ test.describe('corridor (desktop)', () => {
 
     await goToYear(page, 0);
     await page.locator('.hint').click();
-    await dialog.getByRole('button', { name: 'Lancer les relevés' }).click(); // loaded lazily
+    const curve = dialog.locator('.pacte'); // loaded lazily
+    await curve.click({ position: { x: 5, y: 5 } }); // focus
+    for (let i = 0; i < 10; i++) await curve.press('ArrowRight');
     await expect(status).toContainText('Kyoto');
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
 
     await goToYear(page, 1);
     await page.locator('.hint').click();
-    await dialog.getByRole('button', { name: 'Trains de nuit gratuits' }).click();
+    await dialog.locator('[data-option="1"]').click();
     await expect(status).toContainText('Projection');
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
