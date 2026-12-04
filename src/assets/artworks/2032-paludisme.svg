@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+<!-- « Les écoles se remplissent » — original procedural painting. -->
+<defs><filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="32"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .47  0 0 0 0 .42  0 0 0 .5 0"/></filter><filter id="b"><feGaussianBlur stdDeviation="12"/></filter><radialGradient id="v" cx="50%" cy="50%" r="75%"><stop offset=".55" stop-opacity="0"/><stop offset="1" stop-color="#04060c" stop-opacity=".7"/></radialGradient></defs>
+<rect width="800" height="1000" fill="#f3dcb0"/>
+<rect y="640" width="800" height="360" fill="#b8825a"/>
+<rect x="120" y="110" width="560" height="260" fill="#2f4a3a" stroke="#7a5a3a" stroke-width="14"/>
+<text x="400" y="200" text-anchor="middle" font-family="Georgia,serif" font-size="42" fill="#f4f1ea">Bonjour à tous !</text>
+<text x="400" y="270" text-anchor="middle" font-family="Georgia,serif" font-size="30" fill="#f4f1ea">32 présents · 0 absent</text>
+<path d="M0 0 L240 0 L120 640 L0 640 Z" fill="#fff6dc" opacity=".25"/>
+<g transform="translate(160 560) scale(0.80)"><circle cy="-70" r="24" fill="#5c3a21"/><path d="M-32 -10 Q-30 -46 0 -46 Q30 -46 32 -10 Z" fill="#e98bb0"/><rect x="-46" y="-12" width="92" height="40" fill="#8a5a3a"/><path d='M14 -60 L22 -110' stroke='#f1c9a5' stroke-width='10' stroke-linecap='round'/></g>
+<g transform="translate(320 560) scale(0.80)"><circle cy="-70" r="24" fill="#8d5524"/><path d="M-32 -10 Q-30 -46 0 -46 Q30 -46 32 -10 Z" fill="#f2c36b"/><rect x="-46" y="-12" width="92" height="40" fill="#8a5a3a"/></g>
+<g transform="translate(480 560) scale(0.80)"><circle cy="-70" r="24" fill="#e0ac7e"/><path d="M-32 -10 Q-30 -46 0 -46 Q30 -46 32 -10 Z" fill="#7fb8e0"/><rect x="-46" y="-12" width="92" height="40" fill="#8a5a3a"/></g>
+<g transform="translate(640 560) scale(0.80)"><circle cy="-70" r="24" fill="#5c3a21"/><path d="M-32 -10 Q-30 -46 0 -46 Q30 -46 32 -10 Z" fill="#9be07a"/><rect x="-46" y="-12" width="92" height="40" fill="#8a5a3a"/></g>
+<g transform="translate(144 680) scale(1.05)"><circle cy="-70" r="24" fill="#8d5524"/><path d="M-32 -10 Q-30 -46 0 -46 Q30 -46 32 -10 Z" fill="#f2c36b"/><rect x="-46" y="-12" width="92" height="40" fill="#8a5a3a"/></g>
+<g transform="translate(272 680) scale(1.05)"><circle cy="-70" r="24" fill="#e0ac7e"/><path d="M-32 -10 Q-30 -46 0 -46 Q30 -46 32 -10 Z" fill="#7fb8e0"/><rect x="-46" y="-12" width="92" height="40" fill="#8a5a3a"/><path d='M14 -60 L22 -110' stroke='#8d5524' stroke-width='10' stroke-linecap='round'/></g>
+<g transform="translate(400 680) scale(1.05)"><circle cy="-70" r="24" fill="#5c3a21"/><path d="M-32 -10 Q-30 -46 0 -46 Q30 -46 32 -10 Z" fill="#9be07a"/><rect x="-46" y="-12" width="92" height="40" fill="#8a5a3a"/></g>
+<g transform="translate(528 680) scale(1.05)"><circle cy="-70" r="24" fill="#5c3a21"/><path d="M-32 -10 Q-30 -46 0 -46 Q30 -46 32 -10 Z" fill="#f08a5a"/><rect x="-46" y="-12" width="92" height="40" fill="#8a5a3a"/></g>
+<g transform="translate(656 680) scale(1.05)"><circle cy="-70" r="24" fill="#f5d6c6"/><path d="M-32 -10 Q-30 -46 0 -46 Q30 -46 32 -10 Z" fill="#e98bb0"/><rect x="-46" y="-12" width="92" height="40" fill="#8a5a3a"/></g>
+<g transform="translate(133 820) scale(1.30)"><circle cy="-70" r="24" fill="#e0ac7e"/><path d="M-32 -10 Q-30 -46 0 -46 Q30 -46 32 -10 Z" fill="#7fb8e0"/><rect x="-46" y="-12" width="92" height="40" fill="#8a5a3a"/></g>
+<g transform="translate(240 820) scale(1.30)"><circle cy="-70" r="24" fill="#5c3a21"/><path d="M-32 -10 Q-30 -46 0 -46 Q30 -46 32 -10 Z" fill="#9be07a"/><rect x="-46" y="-12" width="92" height="40" fill="#8a5a3a"/></g>
+<g transform="translate(347 820) scale(1.30)"><circle cy="-70" r="24" fill="#5c3a21"/><path d="M-32 -10 Q-30 -46 0 -46 Q30 -46 32 -10 Z" fill="#f08a5a"/><rect x="-46" y="-12" width="92" height="40" fill="#8a5a3a"/><path d='M14 -60 L22 -110' stroke='#e0ac7e' stroke-width='10' stroke-linecap='round'/></g>
+<g transform="translate(453 820) scale(1.30)"><circle cy="-70" r="24" fill="#f5d6c6"/><path d="M-32 -10 Q-30 -46 0 -46 Q30 -46 32 -10 Z" fill="#e98bb0"/><rect x="-46" y="-12" width="92" height="40" fill="#8a5a3a"/></g>
+<g transform="translate(560 820) scale(1.30)"><circle cy="-70" r="24" fill="#5c3a21"/><path d="M-32 -10 Q-30 -46 0 -46 Q30 -46 32 -10 Z" fill="#f2c36b"/><rect x="-46" y="-12" width="92" height="40" fill="#8a5a3a"/></g>
+<g transform="translate(667 820) scale(1.30)"><circle cy="-70" r="24" fill="#f1c9a5"/><path d="M-32 -10 Q-30 -46 0 -46 Q30 -46 32 -10 Z" fill="#7fb8e0"/><rect x="-46" y="-12" width="92" height="40" fill="#8a5a3a"/></g>
+<rect width="800" height="1000" fill="url(#v)"/><rect width="800" height="1000" filter="url(#g)" opacity=".35"/>
+</svg>

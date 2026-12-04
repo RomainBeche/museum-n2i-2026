@@ -112,3 +112,26 @@ describe('the simpler memories', () => {
     unmount();
   });
 });
+
+describe('every memory', () => {
+  it.each(collection.map((e) => [e.year, e.id] as const))(
+    '%i %s mounts, answers a first click, and cleans up',
+    async (_, id) => {
+      const { host, unmount } = await mount(exhibit(id));
+      expect(host.children.length).toBeGreaterThan(0);
+      host.querySelector<HTMLButtonElement>('button:not([disabled])')?.click();
+      unmount();
+      expect(host.children).toHaveLength(0);
+    },
+  );
+});
+
+describe('the planet repaired', () => {
+  it('peaks around 2040, then the CO₂ goes down for the first time', async () => {
+    const { ppm } = await import('../../src/exhibits/pacte-2046/index');
+    expect(ppm(1958)).toBe(315);
+    expect(ppm(2025)).toBeCloseTo(425, 0);
+    expect(ppm(2046)).toBeLessThan(ppm(2040));
+    expect(ppm(2040)).toBeGreaterThan(ppm(2030));
+  });
+});

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collection } from '../../src/content/exhibits';
-import { byType, setupVisit } from './helpers';
+import { byType, samples, setupVisit } from './helpers';
 
 const first = collection[0]!;
 
@@ -71,18 +71,18 @@ describe('opening and closing an exhibit', () => {
 
 describe('media rendering', () => {
   it('renders an image with its alt text', async () => {
-    const { flow, dialog } = setupVisit();
+    const { flow, dialog } = setupVisit({}, samples);
     await flow.open(byType('image').id);
     const img = dialog.querySelector<HTMLImageElement>('.exhibit__media img')!;
-    expect(img.alt).toBe(first.media.type === 'image' ? first.media.alt : '');
+    expect(img.alt).toBe('Un tableau');
   });
 
   it('renders a muted video with a description, and unloads it on close', async () => {
-    const { flow, dialog } = setupVisit();
+    const { flow, dialog } = setupVisit({}, samples);
     await flow.open(byType('video').id);
     const video = dialog.querySelector('video')!;
     expect(video.muted).toBe(true);
-    expect(video.getAttribute('src')).toContain('demo-video.webm');
+    expect(video.getAttribute('src')).toContain('film.webm');
     const description = document.getElementById(video.getAttribute('aria-describedby')!);
     expect(description?.textContent).toBeTruthy();
     await flow.close();
@@ -90,7 +90,7 @@ describe('media rendering', () => {
   });
 
   it('renders interactive content in a sandboxed, titled iframe', async () => {
-    const { flow, dialog } = setupVisit();
+    const { flow, dialog } = setupVisit({}, samples);
     await flow.open(byType('interactive').id);
     const iframe = dialog.querySelector('iframe')!;
     expect(iframe.getAttribute('sandbox')).toBe('allow-scripts');
@@ -100,17 +100,17 @@ describe('media rendering', () => {
   });
 
   it('lazy-loads and mounts the mini-game, then unmounts it', async () => {
-    const { flow, dialog } = setupVisit();
+    const { flow, dialog } = setupVisit({}, samples);
     await flow.open(byType('game').id);
-    expect(dialog.querySelectorAll('.kintsugi__spot').length).toBeGreaterThan(0);
+    expect(dialog.querySelector('.crispr__cas9')).not.toBeNull();
     await flow.close();
-    expect(dialog.querySelector('.kintsugi')).toBeNull();
+    expect(dialog.querySelector('.crispr')).toBeNull();
   });
 
   it('lazy-loads and mounts the custom component', async () => {
-    const { flow, dialog } = setupVisit();
+    const { flow, dialog } = setupVisit({}, samples);
     await flow.open(byType('component').id);
-    expect(dialog.querySelectorAll('.constellation__star').length).toBeGreaterThan(0);
+    expect(dialog.querySelector('.nuit')).not.toBeNull();
     await flow.close();
   });
 });

@@ -52,7 +52,7 @@ test.describe('corridor (desktop)', () => {
     await expect(page.locator('.rail__button')).toHaveCount(20);
     await expect(page.locator('.rail__button').first()).toHaveAttribute(
       'aria-label',
-      '2046 — Les archives d’un avenir désirable',
+      '2046 — Le Pacte de la Planète Réparée',
     );
     await page.waitForTimeout(500);
     expect(errors).toEqual([]);
@@ -67,7 +67,7 @@ test.describe('corridor (desktop)', () => {
     const before = await page.evaluate(() => window.scrollY);
 
     await page.keyboard.press('Enter');
-    const dialog = page.getByRole('dialog', { name: 'Les archives d’un avenir désirable' });
+    const dialog = page.getByRole('dialog', { name: 'Le Pacte de la Planète Réparée' });
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('.exhibit__media img')).toBeVisible();
     await expect(page.locator('html')).toHaveClass(/corridor-hidden/);
@@ -104,43 +104,25 @@ test.describe('corridor (desktop)', () => {
     await expect(page.getByRole('dialog')).toBeHidden();
   });
 
-  test('each media type opens', async ({ page }) => {
+  test('the first two memories open and respond', async ({ page }) => {
     const errors = watchErrors(page);
     await openCorridor(page);
     const dialog = page.getByRole('dialog');
-    const close = async () => {
-      await page.keyboard.press('Escape');
-      await expect(dialog).toBeHidden();
-    };
+    const status = dialog.locator('.simple__status');
+
+    await goToYear(page, 0);
+    await page.locator('.hint').click();
+    await dialog.getByRole('button', { name: 'Lancer les relevés' }).click(); // loaded lazily
+    await expect(status).toContainText('Kyoto');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
 
     await goToYear(page, 1);
     await page.locator('.hint').click();
-    await expect(dialog.locator('video')).toBeVisible();
-    await close();
-
-    await goToYear(page, 2);
-    await page.locator('.hint').click();
-    const frame = page.frameLocator('iframe[title^="Ville"]');
-    await frame.getByLabel('Végétalisation de la ville').fill('100');
-    await expect(frame.locator('output')).toHaveText('Température ressentie : 29 °C');
-    // Keys pressed inside an embedded page stay in that page: use the visible Retour button.
-    await dialog.getByRole('button', { name: 'Retour', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Trains de nuit gratuits' }).click();
+    await expect(status).toContainText('Projection');
+    await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
-
-    await goToYear(page, 3);
-    await page.locator('.hint').click();
-    const spots = dialog.getByRole('button', { name: /Combler la fissure/ });
-    await expect(spots.first()).toBeVisible(); // the module is loaded lazily
-    const count = await spots.count();
-    for (let i = 0; i < count; i++) await spots.first().click();
-    await expect(dialog.getByRole('status')).toHaveText(/Le bol est réparé/);
-    await close();
-
-    await goToYear(page, 4);
-    await page.locator('.hint').click();
-    await dialog.getByRole('button', { name: 'Rallumer le souvenir 1 sur 6' }).click();
-    await expect(dialog.locator('.constellation__fragment')).toContainText('«');
-    await close();
 
     expect(errors).toEqual([]);
   });
@@ -243,7 +225,7 @@ test.describe('mobile', () => {
     await settle(page);
     const before = await page.evaluate(() => window.scrollY);
     await hint.tap();
-    const dialog = page.getByRole('dialog', { name: 'Les archives d’un avenir désirable' });
+    const dialog = page.getByRole('dialog', { name: 'Le Pacte de la Planète Réparée' });
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Retour', exact: true }).tap();
     await expect(dialog).toBeHidden();

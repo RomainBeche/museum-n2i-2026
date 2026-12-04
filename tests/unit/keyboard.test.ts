@@ -94,9 +94,7 @@ describe('year rail', () => {
   it('lists every year with an accessible label', () => {
     const { buttons } = rail();
     expect(buttons).toHaveLength(20);
-    expect(buttons[0]!.getAttribute('aria-label')).toBe(
-      '2046 — Les archives d’un avenir désirable',
-    );
+    expect(buttons[0]!.getAttribute('aria-label')).toBe('2046 — Le Pacte de la Planète Réparée');
     expect(document.querySelector('nav')!.getAttribute('aria-label')).toBeTruthy();
   });
 

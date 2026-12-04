@@ -23,3 +23,15 @@ export function stage(host: HTMLElement, kicker: string, visual: string, side: s
 export function press(buttons: Iterable<HTMLButtonElement>, chosen: HTMLButtonElement) {
   for (const b of buttons) b.setAttribute('aria-pressed', String(b === chosen));
 }
+
+/** Calls `fn` with the element matching `selector` that was clicked inside `root`. */
+export function onClick<T extends HTMLElement = HTMLButtonElement>(
+  root: HTMLElement,
+  selector: string,
+  fn: (el: T) => void,
+) {
+  root.addEventListener('click', (event) => {
+    const el = (event.target as Element).closest<T>(selector);
+    if (el && root.contains(el)) fn(el);
+  });
+}

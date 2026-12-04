@@ -40,9 +40,9 @@ describe('collection', () => {
 
   it('starts with the authored 2046 painting', () => {
     const first = collection[0]!;
-    expect(first.title).toBe('Les archives d’un avenir désirable');
+    expect(first.title).toBe('Le Pacte de la Planète Réparée');
     expect(first.isPlaceholder).toBe(false);
-    expect(first.media.type).toBe('image');
+    expect(first.media.type).toBe('component');
   });
 
   it('alternates walls, starting on the left', () => {
@@ -78,32 +78,31 @@ describe('collection', () => {
   });
 
   it('fills years without content with a placeholder showing the year', () => {
-    const placeholder = collection.find((e) => e.year === 2030)!;
+    const placeholder = buildCollection([]).find((e) => e.year === 2028)!;
     expect(placeholder.isPlaceholder).toBe(true);
     expect(placeholder.title).toBe('Souvenir à restaurer');
-    expect(decodeURIComponent(placeholder.cover.src)).toContain('>2030</text>');
-    expect(placeholder.cover.alt).toContain('2030');
+    expect(decodeURIComponent(placeholder.cover.src)).toContain('>2028</text>');
+    expect(placeholder.cover.alt).toContain('2028');
   });
 
   it('lets an authored entry replace a placeholder without moving anything', () => {
     const entry: ExhibitEntry = {
-      id: 'test-2030',
-      year: 2030,
+      id: 'test-2028',
+      year: 2028,
       title: 'Titre',
       shortDescription: 'Description',
       media: { type: 'image', src: '/x.svg', alt: 'x' },
     };
     const before = buildCollection([]);
     const after = buildCollection([entry]);
-    const index = after.findIndex((e) => e.year === 2030);
-    expect(after[index]!.id).toBe('test-2030');
+    const index = after.findIndex((e) => e.year === 2028);
+    expect(after[index]!.id).toBe('test-2028');
     expect(after[index]!.isPlaceholder).toBe(false);
     expect(after[index]!.corridor).toEqual(before[index]!.corridor);
   });
 
-  it('covers every media type in the demo content', () => {
-    const types = new Set(collection.map((e) => e.media.type));
-    expect([...types].sort()).toEqual(['component', 'game', 'image', 'interactive', 'video']);
+  it('fills every frame with an authored memory', () => {
+    expect(collection.filter((e) => e.isPlaceholder)).toEqual([]);
   });
 });
 

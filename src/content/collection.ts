@@ -10,7 +10,7 @@ import type { CorridorSide, Exhibit, ExhibitEntry } from './types';
  * Nuit de l'Info in December, then the first iPhone in January).
  */
 export const YEARS: readonly number[] = [
-  2046, 2045, 2043, 2041, 2040, 2039, 2036, 2034, 2033, 2030, 2025, 2022, 2021, 2016, 2015, 2014,
+  2046, 2045, 2042, 2039, 2037, 2036, 2035, 2033, 2032, 2031, 2028, 2022, 2021, 2016, 2015, 2014,
   2012, 2007, 2007, 2006,
 ];
 export const FIRST_YEAR = YEARS[0]!;

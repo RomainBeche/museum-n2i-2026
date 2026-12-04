@@ -6,7 +6,17 @@
  * To fill a year, add an entry with that `year`; its corridor position is
  * computed.
  */
-import archives2046 from '../assets/artworks/2046-archives-avenir.svg';
+import pacte2046 from '../assets/artworks/2046-pacte-planete-reparee.svg';
+import parlement2045 from '../assets/artworks/2045-parlement-des-ia.svg';
+import organe2042 from '../assets/artworks/2042-organe-qui-repousse.svg';
+import hiver2039 from '../assets/artworks/2039-sommeil-d-hiver.svg';
+import mars2037 from '../assets/artworks/2037-mars.svg';
+import horloge2036 from '../assets/artworks/2036-village-sans-horloge.svg';
+import nuits2035 from '../assets/artworks/2035-cinema-des-nuits.svg';
+import baleines2033 from '../assets/artworks/2033-baleines.svg';
+import paludisme2032 from '../assets/artworks/2032-paludisme.svg';
+import ville2031 from '../assets/artworks/2031-ville-sans-dechets.svg';
+import turbino2028 from '../assets/artworks/2028-mr-turbino.svg';
 import crispr2012 from '../assets/artworks/2012-ciseaux-du-vivant.svg';
 import iphone2007 from '../assets/artworks/2007-premier-iphone.svg';
 import nuit2007 from '../assets/artworks/2007-nuit-de-l-info.svg';
@@ -19,88 +29,246 @@ import chatgpt2022 from '../assets/artworks/2022-chatgpt.svg';
 import { buildCollection } from './collection';
 import type { ExhibitEntry } from './types';
 
-const base = import.meta.env.BASE_URL;
-
 export const entries: ExhibitEntry[] = [
   {
-    id: 'archives-avenir-desirable',
+    id: 'pacte-planete-reparee',
     year: 2046,
-    title: 'Les archives d’un avenir désirable',
+    title: 'Le Pacte de la Planète Réparée',
     shortDescription:
-      'Sous un arbre de lumière, chaque sphère garde la trace d’une réussite partagée : une ville qui respire, une maladie vaincue, une forêt revenue.',
+      'En 2046, pour la première fois depuis la révolution industrielle, la concentration de CO₂ dans l’atmosphère diminue. Les relevés du Mauna Loa, à Hawaï, le confirment mois après mois.',
     extendedDescription:
-      'En 2046, l’humanité a pris l’habitude d’archiver ce qui a marché, pas seulement ce qui a échoué. Ces archives ne sont pas des musées figés : on y vient en famille, pour se souvenir qu’un avenir désirable se construit pas à pas.',
+      'La courbe mesurée depuis 1958 par Charles Keeling n’avait jamais cessé de monter. Après l’Accord de Paris de 2015, il a fallu trente ans de transition : la fin du charbon, des réseaux électriques entièrement renouvelables, des forêts et des sols restaurés. Le pic est atteint vers 2040 ; six ans plus tard, la courbe redescend, et la banquise arctique gagne à nouveau du terrain chaque été.',
     whyItMatters:
-      'Parce que se souvenir de ce qui fonctionne donne le courage de recommencer. C’est le premier souvenir du voyage, et le plus fragile.',
+      'Parce qu’il répond à la promesse faite à Paris en 2015, au bout de ce couloir : la planète pouvait être réparée, et elle l’a été, ensemble.',
     cover: {
-      src: archives2046,
-      alt: 'Un grand arbre au crépuscule dont les branches portent des sphères de lumière dorée et verte ; un adulte et un enfant le regardent depuis une colline, devant une ville aux toits végétalisés.',
+      src: pacte2046,
+      alt: 'Un ours polaire sur une banquise épaisse ; derrière lui, au bord de l’eau, une ville aux toits bleus entourée d’éoliennes, sous un ciel clair.',
     },
     media: {
-      type: 'image',
-      src: archives2046,
-      alt: 'Un grand arbre au crépuscule dont les branches portent des sphères de lumière dorée et verte ; un adulte et un enfant le regardent depuis une colline, devant une ville aux toits végétalisés.',
+      type: 'component',
+      label: 'Les relevés du Mauna Loa, de 1958 à 2046',
+      load: () => import('../exhibits/pacte-2046/index').then((m) => m.default),
     },
-    accent: '#e9b765',
+    accent: '#8fc4f0',
+    format: 'landscape', // the SVG is 1160 × 840
+  },
+  {
+    id: 'parlement-des-ia',
+    year: 2045,
+    title: 'Le Parlement des IA sans pouvoir',
+    shortDescription:
+      'En 2045, des intelligences artificielles conçues pour n’avoir ni ambition ni intérêt propre rédigent des propositions de loi. Elles ne votent pas : elles chiffrent les conséquences de chaque choix sur cinquante ans, et les citoyens décident.',
+    extendedDescription:
+      'L’idée vient des conventions citoyennes, comme celle sur le climat en France en 2019, où des citoyens tirés au sort étudiaient un sujet avant de proposer des lois. Il leur manquait le temps et les calculs. Les IA du Parlement apportent les chiffres, sources ouvertes, et chaque promesse électorale doit désormais passer l’épreuve de leur calcul avant le vote.',
+    whyItMatters:
+      'Parce que décider en connaissance de cause n’est plus réservé aux experts, et que le pouvoir est resté aux humains.',
+    cover: {
+      src: parlement2045,
+      alt: 'Une salle sombre où de petites sphères de lumière flottent autour d’une grande table vide, face à une foule attentive vue de dos.',
+    },
+    media: {
+      type: 'component',
+      label: 'Voter avec cinquante ans d’avance',
+      load: () => import('../exhibits/parlement-2045/index').then((m) => m.default),
+    },
+    accent: '#cfe8ff',
+    format: 'wide', // the SVG is 1440 × 800
+  },
+  {
+    id: 'organe-qui-repousse',
+    year: 2042,
+    title: 'Le premier organe qui repousse',
+    shortDescription:
+      'En 2042, une injection de cellules souches réveille chez l’humain la capacité de régénérer un doigt, un foie ou un morceau de rein, comme le fait la salamandre.',
+    extendedDescription:
+      'Le foie humain savait déjà se reconstruire en partie. En 2006, Shinya Yamanaka avait montré qu’on pouvait reprogrammer des cellules adultes en cellules souches (prix Nobel 2012). Trente-six ans plus tard, ces cellules, guidées par les signaux qu’utilisent l’axolotl et la salamandre, reforment os, nerfs et vaisseaux. Les patients repartent chez eux après quelques semaines, guéris par leur propre corps.',
+    whyItMatters:
+      'Parce que les greffes et les amputations deviennent des exceptions, et que des millions de personnes n’attendent plus un donneur.',
+    cover: {
+      src: organe2042,
+      alt: 'Une main dont le doigt perdu se reforme en fines lueurs dorées, dans l’obscurité.',
+    },
+    media: {
+      type: 'component',
+      label: 'Suivre une repousse, semaine après semaine',
+      load: () => import('../exhibits/organe-2042/index').then((m) => m.default),
+    },
+    accent: '#f6c96a',
+    format: 'square', // the SVG is 1000 × 1000
+  },
+  {
+    id: 'sommeil-d-hiver',
+    year: 2039,
+    title: 'Le premier sommeil d’hiver humain',
+    shortDescription:
+      'En 2039, des patients gravement blessés ou en attente de greffe sont plongés pour la première fois en hibernation contrôlée, comme les ours.',
+    extendedDescription:
+      'Les médecins refroidissaient déjà le corps pour protéger le cerveau après un arrêt cardiaque, et dès 2019, des essais aux États-Unis avaient plongé des blessés graves dans un froid profond pour gagner du temps en chirurgie. Le sommeil d’hiver va plus loin : le cœur ne bat plus que quelques fois par minute, les lésions cessent de s’aggraver, et les médecins gagnent des semaines.',
+    whyItMatters:
+      'Parce que le temps, ennemi des urgences, devient un allié. Et parce que la même technique rend possibles les longs voyages spatiaux.',
+    cover: {
+      src: hiver2039,
+      alt: 'Une capsule couverte de givre lumineux dans une chambre d’hôpital silencieuse ; sur un écran, un cœur qui bat à 4 battements par minute.',
+    },
+    media: {
+      type: 'component',
+      label: 'Plonger une patiente dans le sommeil d’hiver',
+      load: () => import('../exhibits/hiver-2039/index').then((m) => m.default),
+    },
+    accent: '#bfe8ff',
+    format: 'small', // the SVG is 700 × 880
+  },
+  {
+    id: 'premiers-pas-sur-mars',
+    year: 2037,
+    title: 'Les premiers pas sur Mars',
+    shortDescription:
+      'En 2037, un équipage international pose le pied sur Mars après sept mois de voyage. Sa première photo est prise par un robot qui l’attendait depuis des années.',
+    extendedDescription:
+      'Les explorateurs se posent dans le cratère Jezero, un ancien lac où le robot Perseverance prélève des roches depuis 2021. Ils plantent un drapeau commun à toute l’humanité et envoient un message à la Terre, qui met une dizaine de minutes à arriver. Leur mission : chercher dans les sédiments des traces d’une vie passée.',
+    whyItMatters:
+      'Parce que, pour la première fois, des humains ont marché sur une autre planète, au nom de tous.',
+    cover: {
+      src: mars2037,
+      alt: 'Un astronaute debout sur un sol rouge et rocailleux, tenant un drapeau bleu figurant la Terre ; un robot à six roues l’attend ; dans un ciel couleur saumon brille un minuscule point bleu.',
+    },
+    media: {
+      type: 'component',
+      label: 'Les premières heures sur Mars',
+      load: () => import('../exhibits/mars-2037/index').then((m) => m.default),
+    },
+    accent: '#e8b090',
     format: 'portrait', // the SVG is 800 × 1000
   },
   {
-    id: 'exemple-video',
-    year: 2045,
-    title: 'Exemple de vidéo',
+    id: 'village-sans-horloge',
+    year: 2036,
+    title: 'Le village sans horloge',
     shortDescription:
-      'Démonstration du format vidéo : des cellules lumineuses qui naissent et grandissent. Remplacez ce fichier par votre propre film.',
-    whyItMatters:
-      'Un souvenir peut être un mouvement : une expérience scientifique, un témoignage, un geste filmé.',
-    media: {
-      type: 'video',
-      src: `${base}media/demo-video.webm`,
-      description:
-        'Animation sans son : des cellules dorées apparaissent, se divisent et emplissent doucement l’écran.',
+      'En 2036, des quartiers expérimentaux remplacent les horaires fixes par des rythmes individuels, calés sur l’horloge biologique de chacun.',
+    extendedDescription:
+      'En 2017, le prix Nobel de médecine récompensait la découverte des gènes de l’horloge biologique. Vingt ans plus tard, l’école, le travail et les commerces s’organisent par plages : les « alouettes » commencent à l’aube, les « hiboux » l’après-midi. On dort, on travaille et on mange quand le corps est le plus performant. Les burn-out et les maladies liées au manque de sommeil reculent nettement.',
+    whyItMatters: 'Parce que le temps s’est enfin adapté aux humains, et non l’inverse.',
+    cover: {
+      src: horloge2036,
+      alt: 'Une même rue coupée en deux : à gauche, le soleil se couche et les fenêtres s’allument ; à droite, le soleil se lève sur des façades claires et des passants qui partent au travail.',
     },
-    accent: '#d9a25b',
-  },
-  {
-    id: 'exemple-interactif',
-    year: 2043,
-    title: 'Exemple de contenu interactif',
-    shortDescription:
-      'Démonstration d’une page interactive autonome : faites glisser le curseur pour végétaliser une petite ville et la rafraîchir.',
-    whyItMatters: 'Certains souvenirs se comprennent mieux en les manipulant qu’en les regardant.',
-    media: {
-      type: 'interactive',
-      src: `${base}exhibits/demo-interactive/index.html`,
-      title: 'Ville à végétaliser : curseur de végétalisation et température',
-    },
-    accent: '#7fb39a',
-  },
-  {
-    id: 'exemple-mini-jeu',
-    year: 2041,
-    title: 'Exemple de mini-jeu',
-    shortDescription:
-      'Démonstration du format mini-jeu : réparez un bol brisé en comblant chaque fissure d’or, à la souris ou au clavier.',
-    whyItMatters: 'Réparer plutôt que remplacer : un objet réparé raconte une histoire.',
-    media: {
-      type: 'game',
-      label: 'Mini-jeu : réparer le bol',
-      load: () => import('../exhibits/demo-game/index').then((m) => m.default),
-    },
-    accent: '#e2b04a',
-  },
-  {
-    id: 'exemple-composant',
-    year: 2040,
-    title: 'Exemple de composant',
-    shortDescription:
-      'Démonstration d’un composant sur mesure : rallumez les étoiles qui s’effacent pour lire les fragments de souvenirs qu’elles gardent.',
-    whyItMatters: 'Les souvenirs du futur s’estompent ; chacun peut les rallumer.',
     media: {
       type: 'component',
-      label: 'Constellation de souvenirs',
-      load: () => import('../exhibits/demo-component/index').then((m) => m.default),
+      label: 'Trouver son rythme',
+      load: () => import('../exhibits/horloge-2036/index').then((m) => m.default),
     },
-    accent: '#9fb7e0',
+    accent: '#f2c36b',
+    format: 'landscape', // the SVG is 1160 × 840
+  },
+  {
+    id: 'cinema-des-nuits',
+    year: 2035,
+    title: 'Le cinéma des nuits',
+    shortDescription:
+      'En 2035, un bandeau lit l’activité du cerveau pendant le sommeil, et une IA la transforme en images à revoir à volonté. Son but est médical : repérer tôt les troubles du sommeil, le stress post-traumatique et les signes précoces des maladies neurodégénératives.',
+    extendedDescription:
+      'Dès 2023, des chercheurs japonais avaient reconstruit des images vues par des volontaires à partir de leur activité cérébrale. Le bandeau rend cette lecture possible à la maison, nuit après nuit. Certains troubles, comme bouger pendant ses rêves, peuvent annoncer une maladie de Parkinson des années à l’avance. Partager un rêve en famille n’est qu’un bonus.',
+    whyItMatters: 'Parce que nos nuits, longtemps muettes, parlent enfin à nos médecins.',
+    cover: {
+      src: nuits2035,
+      alt: 'Une personne endormie, un bandeau lumineux sur le front ; au-dessus d’elle, des images de rêve s’envolent comme des photogrammes de film dans la nuit étoilée.',
+    },
+    media: {
+      type: 'component',
+      label: 'Revoir une nuit, heure par heure',
+      load: () => import('../exhibits/nuits-2035/index').then((m) => m.default),
+    },
+    accent: '#a89ae8',
+    format: 'square', // the SVG is 1000 × 1000
+  },
+  {
+    id: 'reponse-des-baleines',
+    year: 2033,
+    title: 'Le jour où les baleines ont répondu',
+    shortDescription:
+      'En 2033, des chercheurs décodent enfin une partie du langage des cachalots et leur envoient une réponse. Le premier « dialogue » dure onze minutes.',
+    extendedDescription:
+      'Depuis 2020, le projet CETI écoute les cachalots au large de la Dominique. En 2024, il révélait un véritable « alphabet » dans leurs codas, ces suites de clics au rythme précis. Neuf ans plus tard, une réponse émise depuis un petit bateau est répétée par une baleine, qui y ajoute une coda nouvelle. Dans les semaines qui suivent, les cachalots reviennent près des côtes et semblent attendre quelque chose.',
+    whyItMatters:
+      'Parce que l’humanité a parlé, pour la première fois, avec une autre espèce intelligente, et que cela a changé notre façon de protéger les océans.',
+    cover: {
+      src: baleines2033,
+      alt: 'Sous un petit bateau à la surface, un cachalot géant remonte des profondeurs ; dans son œil se reflète la lumière bleue d’un écran de traduction.',
+    },
+    media: {
+      type: 'component',
+      label: 'Répondre aux cachalots',
+      load: () => import('../exhibits/baleines-2033/index').then((m) => m.default),
+    },
+    accent: '#8fe8ff',
+    format: 'tall', // the SVG is 800 × 1350
+  },
+  {
+    id: 'paludisme-pour-tous',
+    year: 2032,
+    title: 'Le vaccin contre le paludisme pour tous',
+    shortDescription:
+      'En 2032, un vaccin très efficace contre le paludisme est distribué gratuitement dans toutes les régions touchées. Les enfants ne meurent plus de fièvre.',
+    extendedDescription:
+      'Le paludisme tuait encore plus de 600 000 personnes par an au début des années 2020, surtout des enfants de moins de cinq ans en Afrique. Les premiers vaccins, RTS,S en 2021 puis R21 en 2023, ont ouvert la voie. Le vaccin de 2032 protège durablement, se conserve sans réfrigérateur et arrive partout : par la route, par le fleuve, par drone.',
+    whyItMatters:
+      'Parce qu’une maladie vieille de plusieurs millénaires recule enfin. Les écoles se remplissent et les familles respirent.',
+    cover: {
+      src: paludisme2032,
+      alt: 'Une salle de classe baignée de lumière matinale, remplie d’enfants souriants ; au tableau : « 32 présents · 0 absent ».',
+    },
+    media: {
+      type: 'component',
+      label: 'Livrer le vaccin à la vallée',
+      load: () => import('../exhibits/paludisme-2032/index').then((m) => m.default),
+    },
+    accent: '#f2c36b',
+    format: 'portrait', // the SVG is 800 × 1000
+  },
+  {
+    id: 'ville-sans-dechets',
+    year: 2031,
+    title: 'La première ville sans déchets',
+    shortDescription:
+      'En 2031, une ville de plusieurs millions d’habitants recycle ou réutilise la totalité de ses matières. Ses décharges ferment et deviennent des parcs.',
+    extendedDescription:
+      'Le village japonais de Kamikatsu s’était lancé dès 2003, en triant ses déchets en plus de quarante catégories ; Ljubljana, en Slovénie, recyclait déjà plus de la moitié des siens. En 2031, une métropole y parvient entièrement : consigne partout, ateliers de réparation dans chaque quartier, compost collectif. Des milliers de nouveaux métiers apparaissent, et le modèle est copié par des dizaines de villes voisines.',
+    whyItMatters:
+      'Parce que réparer plutôt que jeter est devenu la norme, et que la ville a montré que c’était possible à très grande échelle.',
+    cover: {
+      src: ville2031,
+      alt: 'Une ville aux toits végétalisés ; au premier plan, une colline couverte d’arbres, ancienne décharge devenue parc, et un « atelier de réparation » aux vitrines éclairées.',
+    },
+    media: {
+      type: 'component',
+      label: 'Donner une seconde vie aux objets',
+      load: () => import('../exhibits/ville-2031/index').then((m) => m.default),
+    },
+    accent: '#6fbf6a',
+    format: 'wide', // the SVG is 1440 × 800
+  },
+  {
+    id: 'mr-turbino',
+    year: 2028,
+    title: 'Mr Turbino, la flotte des mille ports',
+    shortDescription:
+      'Inventé en 2026 par un Français et vainqueur du concours Lépine, Mr Turbino aspire les déchets du fond des mers sans abîmer la vie marine. Deux ans plus tard, mille ports ont chacun leur Turbino.',
+    extendedDescription:
+      'Les fonds des ports accumulaient des décennies de déchets : filets abandonnés, pneus, plastiques. Mr Turbino les repère, les aspire un à un et épargne le sable, les algues et les poissons. Après le premier port pilote, les commandes affluent du monde entier. Dans les ports nettoyés, les herbiers, véritables nurseries des poissons, reviennent.',
+    whyItMatters:
+      'Parce qu’une invention de concours est devenue, en deux ans, une flotte au service de tous les océans.',
+    cover: {
+      src: turbino2028,
+      alt: 'Un robot sous-marin jaune aspire des déchets au fond de la mer ; derrière lui, les herbiers repoussent et des poissons dorés reviennent.',
+    },
+    media: {
+      type: 'component',
+      label: 'Piloter Mr Turbino',
+      load: () => import('../exhibits/turbino-2028/index').then((m) => m.default),
+    },
+    accent: '#f2b84a',
+    format: 'landscape', // the SVG is 1160 × 840
   },
   {
     id: 'crispr-cas9',

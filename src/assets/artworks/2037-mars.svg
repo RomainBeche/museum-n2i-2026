@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+<!-- « Les premiers pas sur Mars » — original procedural painting. -->
+<defs><filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="37"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .47  0 0 0 0 .42  0 0 0 .5 0"/></filter><filter id="b"><feGaussianBlur stdDeviation="12"/></filter><radialGradient id="v" cx="50%" cy="50%" r="75%"><stop offset=".55" stop-opacity="0"/><stop offset="1" stop-color="#04060c" stop-opacity=".7"/></radialGradient></defs>
+<linearGradient id="m" x2="0" y2="1"><stop offset="0" stop-color="#c88a6a"/><stop offset=".6" stop-color="#e8b090"/><stop offset="1" stop-color="#d89a78"/></linearGradient>
+<rect width="800" height="1000" fill="url(#m)"/>
+<circle cx="610" cy="210" r="5" fill="#6ab4ff"/><circle cx="610" cy="210" r="16" fill="#6ab4ff" opacity=".25"/>
+<path d="M0 620 L120 560 L260 600 L420 540 L600 590 L800 560 L800 1000 L0 1000 Z" fill="#a8502e"/>
+<path d="M0 760 Q400 700 800 760 L800 1000 L0 1000 Z" fill="#8a3e22"/>
+<ellipse cx="116.70553583879749" cy="930.9970185455546" rx="18.74379857634277" ry="13.527872001830769" fill="#5e2a16" opacity="1" />
+<ellipse cx="676.7668917818029" cy="939.0703629859335" rx="14.16382600046749" ry="6.569917758980425" fill="#5e2a16" opacity="1" />
+<ellipse cx="104.42664560527639" cy="780.1821198977652" rx="21.736150277077584" ry="7.228983303691803" fill="#5e2a16" opacity="1" />
+<ellipse cx="731.863227139472" cy="987.4548307534421" rx="27.636331441666165" ry="12.432414926836435" fill="#5e2a16" opacity="1" />
+<ellipse cx="19.97588863408053" cy="870.8788161665742" rx="15.163469302318742" ry="13.78110669327366" fill="#5e2a16" opacity="1" />
+<ellipse cx="15.30528969671412" cy="989.8049066326171" rx="23.89417211726662" ry="10.770954899481456" fill="#5e2a16" opacity="1" />
+<ellipse cx="480.7037774477815" cy="795.958767693" rx="10.018500220039744" ry="10.494909663236982" fill="#5e2a16" opacity="1" />
+<ellipse cx="308.3326716654101" cy="785.3847099299969" rx="23.545033442186302" ry="12.580063281073025" fill="#5e2a16" opacity="1" />
+<ellipse cx="689.5297727841821" cy="911.2810635322808" rx="16.661423049482295" ry="6.604157441540614" fill="#5e2a16" opacity="1" />
+<ellipse cx="425.6034946210785" cy="892.2940534279362" rx="22.600481557672094" ry="7.0124040886766466" fill="#5e2a16" opacity="1" />
+<ellipse cx="139.5845573632708" cy="862.3685988036522" rx="17.36664922627865" ry="10.74626997033926" fill="#5e2a16" opacity="1" />
+<ellipse cx="476.28063748518093" cy="877.6150283658247" rx="17.016896809672527" ry="13.46737186342429" fill="#5e2a16" opacity="1" />
+<ellipse cx="494.2941060909953" cy="924.0886217083626" rx="18.45391197442705" ry="13.194509108437245" fill="#5e2a16" opacity="1" />
+<ellipse cx="50.23915886213448" cy="782.8988183602467" rx="20.1856983121238" ry="12.03487842225637" fill="#5e2a16" opacity="1" />
+<ellipse cx="764.5379738746653" cy="851.6029188727211" rx="13.04707648541089" ry="11.911846768951342" fill="#5e2a16" opacity="1" />
+<ellipse cx="76.6939314479325" cy="958.5409672797099" rx="12.224504822964544" ry="9.800441286974838" fill="#5e2a16" opacity="1" />
+<ellipse cx="718.8002099490839" cy="820.664654701805" rx="21.089577683155753" ry="9.960145032818026" fill="#5e2a16" opacity="1" />
+<ellipse cx="290.44925411868564" cy="887.6848589146224" rx="14.225598539417836" ry="10.932656436773906" fill="#5e2a16" opacity="1" />
+<ellipse cx="550.9318394760362" cy="810.268430586707" rx="26.119554272549838" ry="11.12721869238878" fill="#5e2a16" opacity="1" />
+<ellipse cx="299.16010311109443" cy="892.0629102961602" rx="25.009884592704367" ry="8.570807200545168" fill="#5e2a16" opacity="1" />
+<ellipse cx="191.9460830314863" cy="975.9987604797441" rx="26.27989534597059" ry="6.58654558735486" fill="#5e2a16" opacity="1" />
+<ellipse cx="388.3253793189623" cy="930.2331946653427" rx="12.445546409952248" ry="13.563311285810537" fill="#5e2a16" opacity="1" />
+<ellipse cx="373.44253051216356" cy="903.2647928462146" rx="16.45023252399767" ry="9.110964089022005" fill="#5e2a16" opacity="1" />
+<ellipse cx="110.72433084940157" cy="909.4318038887386" rx="24.51943554192698" ry="8.511300134108787" fill="#5e2a16" opacity="1" />
+<ellipse cx="501.39363940453103" cy="807.5324519603075" rx="16.9667517986083" ry="7.993513346170008" fill="#5e2a16" opacity="1" />
+<ellipse cx="210.52010198523305" cy="823.9207233266069" rx="19.320313983972664" ry="11.25823236748639" fill="#5e2a16" opacity="1" />
+<ellipse cx="661.7211613269719" cy="909.2913217513623" rx="12.640988832111258" ry="11.947872617109098" fill="#5e2a16" opacity="1" />
+<ellipse cx="75.49773251579177" cy="960.6289471496921" rx="28.02353821129428" ry="12.740024972734187" fill="#5e2a16" opacity="1" />
+<ellipse cx="206.53766489254056" cy="826.4920522583623" rx="15.863320188273384" ry="12.718227521907123" fill="#5e2a16" opacity="1" />
+<ellipse cx="645.276927389304" cy="970.4777659686282" rx="14.829179547569202" ry="13.309962903407241" fill="#5e2a16" opacity="1" />
+<g transform="translate(330 790)"><rect x="-40" y="-170" width="80" height="120" rx="30" fill="#f4f1ea"/><circle cy="-200" r="38" fill="#f4f1ea"/><path d="M-26 -206 Q0 -220 26 -206 L26 -190 Q0 -180 -26 -190 Z" fill="#d6ad62"/>
+<rect x="-38" y="-60" width="30" height="64" rx="12" fill="#e8e2d0"/><rect x="8" y="-60" width="30" height="64" rx="12" fill="#e8e2d0"/><rect x="-62" y="-160" width="26" height="80" rx="12" fill="#e8e2d0"/>
+<line x1="60" y1="-150" x2="60" y2="0" stroke="#bbb" stroke-width="5"/><path d="M60 -150 L150 -150 L150 -96 L60 -96 Z" fill="#6ab4ff"/><circle cx="105" cy="-123" r="14" fill="none" stroke="#f4f1ea" stroke-width="4"/>
+<rect x="36" y="-140" width="26" height="70" rx="12" fill="#e8e2d0"/></g>
+<g transform="translate(620 760)"><rect x="-60" y="-50" width="120" height="50" fill="#9aa3ad"/><circle cx="-44" r="18" fill="#3a3a3a"/><circle cx="0" r="18" fill="#3a3a3a"/><circle cx="44" r="18" fill="#3a3a3a"/><line x1="30" y1="-50" x2="30" y2="-120" stroke="#9aa3ad" stroke-width="8"/><rect x="10" y="-140" width="44" height="26" fill="#5a5f66"/><circle cx="20" cy="-127" r="6" fill="#8fe8ff"/></g>
+<rect width="800" height="1000" fill="url(#v)"/><rect width="800" height="1000" filter="url(#g)" opacity=".35"/>
+</svg>

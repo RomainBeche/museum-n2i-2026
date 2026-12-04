@@ -4,7 +4,7 @@ import { createCorridorScroll } from '../../src/navigation/scroll';
 import { buildTimeline } from '../../src/navigation/timeline';
 import { renderMedia } from '../../src/ui/media/renderMedia';
 import { prefersReducedMotion } from '../../src/utils/motion';
-import { byType, setupVisit } from './helpers';
+import { byType, samples, setupVisit } from './helpers';
 import { setReducedMotion } from './setup';
 
 afterEach(() => setReducedMotion(false));
@@ -39,9 +39,9 @@ describe('reduced motion', () => {
   });
 
   it('tells custom exhibits to keep still', async () => {
-    const { flow, dialog } = setupVisit({ reducedMotion: true });
+    const { flow, dialog } = setupVisit({ reducedMotion: true }, samples);
     await flow.open(byType('game').id);
-    expect(dialog.querySelector('.kintsugi--still')).not.toBeNull();
+    expect(dialog.querySelector('.crispr--still')).not.toBeNull();
     await flow.close();
   });
 

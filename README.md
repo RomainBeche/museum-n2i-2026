@@ -14,17 +14,13 @@ couloir, une très vieille porte en bois, vermoulue et couverte de toiles d’ar
 noire qui compte les souvenirs retrouvés. Elle ne s’ouvre jamais deux fois de suite de la même façon. Et le musée garde un secret pour qui cherche à remonter encore plus loin…
 
 - **Démo :** https://romainbeche.github.io/museum-n2i-2026/
-- **Contenu :** quatre souvenirs ont leur vraie peinture et leur expérience :
-  - 2046, « Les archives d’un avenir désirable » (image) ;
-  - 2012, « CRISPR-Cas9, les ciseaux du vivant » : un mini-jeu où l’on guide Cas9 le long de l’ADN
-    jusqu’à sa cible, pour couper puis choisir comment la cellule répare ;
-  - 2007, « La première Nuit de l’Info » : une nuit entière en accéléré, du coucher au lever du soleil,
-    avec son carnet de bord, puis les vingt éditions qui s’allument à l’aube ;
-  - 2007, « Le premier iPhone » : un téléphone à manipuler (glisser pour déverrouiller, pincer pour
-    zoomer, six applications qui racontent ce qui a changé).
-
-  Les autres années affichent une toile « souvenir à restaurer » portant l’année, et 2045, 2043, 2041
-  et 2040 montrent un exemple de chaque type de média. Tout est fait pour être remplacé (voir [Ajouter ou remplacer une œuvre](#ajouter-ou-remplacer-une-œuvre)).
+- **Contenu :** les vingt cadres ont leur peinture et leur expérience interactive. Neuf souvenirs
+  réels, de 2006 à 2022 (vaccin contre le papillomavirus, deux 2007 avec la première Nuit de l’Info et
+  le premier iPhone, CRISPR-Cas9, Kepler-186f, l’Accord de Paris, AlphaGo, le télescope James-Webb,
+  ChatGPT), et onze souvenirs de l’avenir, de 2028 à 2046 (Mr Turbino, la ville sans déchets, le vaccin
+  contre le paludisme, le dialogue avec les cachalots, le cinéma des nuits, le village sans horloge, les
+  premiers pas sur Mars, le sommeil d’hiver, l’organe qui repousse, le parlement des IA, le pacte de la
+  planète réparée). Tout est fait pour être remplacé (voir [Ajouter ou remplacer une œuvre](#ajouter-ou-remplacer-une-œuvre)).
 
 ## Sommaire
 
@@ -59,18 +55,17 @@ npx playwright install chromium
 
 ## Scripts
 
-| Commande              | Rôle                                                                     |
-| --------------------- | ------------------------------------------------------------------------ |
-| `npm run dev`         | Serveur de développement avec rechargement à chaud                       |
-| `npm run build`       | Vérification des types puis build de production dans `dist/`             |
-| `npm run preview`     | Sert le build de production sur http://localhost:4173                    |
-| `npm run lint`        | ESLint (TypeScript)                                                      |
-| `npm run format`      | Formate tout le code avec Prettier (`format:check` pour vérifier)        |
-| `npm run typecheck`   | Vérification TypeScript stricte                                          |
-| `npm test`            | Tests unitaires (Vitest + jsdom)                                         |
-| `npm run test:e2e`    | Tests de bout en bout (Playwright, sur le build de production)           |
-| `npm run check`       | lint + format + types + tests unitaires + build : à lancer avant un push |
-| `npm run media:video` | Régénère la vidéo de démonstration `public/media/demo-video.webm`        |
+| Commande            | Rôle                                                                     |
+| ------------------- | ------------------------------------------------------------------------ |
+| `npm run dev`       | Serveur de développement avec rechargement à chaud                       |
+| `npm run build`     | Vérification des types puis build de production dans `dist/`             |
+| `npm run preview`   | Sert le build de production sur http://localhost:4173                    |
+| `npm run lint`      | ESLint (TypeScript)                                                      |
+| `npm run format`    | Formate tout le code avec Prettier (`format:check` pour vérifier)        |
+| `npm run typecheck` | Vérification TypeScript stricte                                          |
+| `npm test`          | Tests unitaires (Vitest + jsdom)                                         |
+| `npm run test:e2e`  | Tests de bout en bout (Playwright, sur le build de production)           |
+| `npm run check`     | lint + format + types + tests unitaires + build : à lancer avant un push |
 
 ## Choix techniques
 
@@ -95,10 +90,7 @@ outils de développement sont Vite, TypeScript, ESLint, Prettier, Vitest/jsdom e
 
 ```
 index.html                  Page d’accueil (le texte d’introduction s’affiche avant le JS)
-public/
-  media/demo-video.webm     Vidéo de démonstration (générée, sans son)
-  exhibits/demo-interactive Page interactive autonome (affichée dans une iframe)
-scripts/generate-video.mjs  Génère la vidéo de démo (Playwright + MediaRecorder, sans ffmpeg)
+public/                     Fichiers servis tels quels (vidéos, pages interactives…)
 src/
   content/                  ← Données
     exhibits.ts             ✏️ LE fichier à modifier pour le contenu
@@ -207,7 +199,8 @@ const monJeu: ExhibitModule = {
 export default monJeu;
 ```
 
-Les exemples complets sont dans `src/exhibits/demo-game` et `src/exhibits/demo-component`.
+Exemples complets : `src/exhibits/crispr-2012` (mini-jeu) et `src/exhibits/nuit-2007` (composant) ;
+les expériences plus simples partagent `src/exhibits/simple.ts`.
 
 ### Changer la période
 
