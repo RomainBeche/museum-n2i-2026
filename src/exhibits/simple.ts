@@ -1,20 +1,25 @@
 import './simple.css';
 
 /**
- * Shared frame for the lighter exhibits: a short text with a live status on
- * top, then the large scene below, which is the thing to play with.
+ * Shared frame for the lighter exhibits: a short text on top, then the scene,
+ * which is the thing to play with, with its live status beside it. A `wide`
+ * scene takes the full width, its status moving up beside the text.
  */
-export function stage(host: HTMLElement, kicker: string, visual: string, side: string) {
+export function stage(
+  host: HTMLElement,
+  kicker: string,
+  visual: string,
+  side: string,
+  wide = false,
+) {
   host.innerHTML = `
-    <div class="simple">
-      <div class="simple__side">
-        <div class="simple__text">
-          <p class="simple__kicker">${kicker}</p>
-          ${side}
-        </div>
-        <p class="simple__status" aria-live="polite"></p>
+    <div class="simple${wide ? ' simple--wide' : ''}">
+      <div class="simple__text">
+        <p class="simple__kicker">${kicker}</p>
+        ${side}
       </div>
       <div class="simple__visual">${visual}</div>
+      <p class="simple__status" aria-live="polite"></p>
     </div>`;
   const root = host.firstElementChild as HTMLElement;
   const status = root.querySelector<HTMLElement>('.simple__status')!;

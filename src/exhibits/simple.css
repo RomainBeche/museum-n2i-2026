@@ -1,11 +1,24 @@
 .simple {
   display: grid;
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-areas:
+    'text text'
+    'visual status';
+  gap: 1.25rem 2rem;
+  align-items: center;
+  line-height: 1.5;
   width: min(100%, 72rem);
   margin: auto;
   color: var(--cream, #f3e9d2);
 }
+.simple--wide {
+  grid-template-areas:
+    'text status'
+    'visual visual';
+  align-items: start;
+}
 .simple__visual {
+  grid-area: visual;
   display: grid;
   place-items: center;
   border-radius: var(--radius, 14px);
@@ -28,19 +41,14 @@
   outline: 3px solid var(--cream, #f3e9d2);
   outline-offset: -3px;
 }
-/* The text sits above the scene, outside any card. */
-.simple__side {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: 0.75rem 2rem;
-  align-items: start;
-  line-height: 1.5;
-}
+/* The text sits outside any card. */
 .simple__text {
+  grid-area: text;
   display: grid;
   gap: 0.6rem;
 }
-.simple__side p {
+.simple__text p,
+.simple__status {
   margin: 0;
   text-align: justify;
   hyphens: auto;
@@ -52,6 +60,7 @@
   color: var(--gold, #d6ad62);
 }
 .simple__status {
+  grid-area: status;
   min-height: 3em;
   font-family: var(--font-display);
   font-size: 1.1rem;
@@ -951,8 +960,10 @@ svg text {
 }
 
 @media (max-width: 900px) {
-  .simple__side {
+  .simple,
+  .simple--wide {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'text' 'visual' 'status';
   }
 }
 @media (prefers-reduced-motion: reduce) {
