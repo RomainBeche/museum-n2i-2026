@@ -2,112 +2,134 @@ import type { ExhibitModule } from '../../content/types';
 import { onClick, stage } from '../simple';
 
 /**
- * « Le doigt qui repousse »: pick what the patient lost, then rub the golden
- * outline to guide the cells; the organ grows back, week after week.
+ * « Le doigt qui repousse »: pick what the patient lost, touch the syringe to
+ * inject the cells, and watch the organ grow back week after week.
  */
 export const CASES = {
   doigt: {
-    label: 'un doigt',
-    shape: 'M80 190 L80 60 Q80 30 100 30 Q120 30 120 60 L120 190 Z',
-    weeks: [
-      'Semaine 1 : un bourgeon de cellules se forme, comme chez la salamandre.',
-      'Semaine 4 : l’os, les tendons et les nerfs se dessinent.',
-      'Semaine 8 : le doigt est là, ongle et empreinte compris.',
+    label: 'Un doigt',
+    shape: 'M100 200 L100 70 Q100 40 125 40 Q150 40 150 70 L150 200 Z',
+    weeks: 8,
+    steps: [
+      {
+        week: 1,
+        text: 'Semaine 1 : un bourgeon de cellules se forme au bout du doigt, comme chez la salamandre.',
+      },
+      { week: 4, text: 'Semaine 4 : l’os, les tendons et les nerfs se dessinent.' },
+      { week: 8, text: 'Semaine 8 : le doigt est là, ongle et empreinte compris.' },
     ],
   },
   foie: {
-    label: 'un foie',
-    shape: 'M30 120 Q40 50 120 50 Q180 55 175 100 Q160 150 90 170 Q35 175 30 120 Z',
-    weeks: [
-      'Semaine 1 : les cellules saines se divisent à toute vitesse.',
-      'Semaine 3 : le foie a retrouvé la moitié de sa taille.',
-      'Semaine 6 : il fonctionne normalement. Pas de greffe.',
+    label: 'Un foie',
+    shape: 'M40 140 Q50 60 135 60 Q205 65 200 115 Q185 170 105 190 Q45 195 40 140 Z',
+    weeks: 6,
+    steps: [
+      { week: 1, text: 'Semaine 1 : les cellules saines du foie se divisent à toute vitesse.' },
+      { week: 3, text: 'Semaine 3 : le foie a retrouvé la moitié de sa taille.' },
+      { week: 6, text: 'Semaine 6 : il fonctionne normalement. Pas besoin de greffe.' },
     ],
   },
   rein: {
-    label: 'un morceau de rein',
-    shape: 'M100 30 Q160 30 160 110 Q160 185 100 185 Q60 185 70 140 Q90 110 70 80 Q60 30 100 30 Z',
-    weeks: [
-      'Semaine 2 : de nouveaux filtres, les néphrons, apparaissent.',
-      'Semaine 5 : le rein filtre à 80 %.',
-      'Semaine 9 : la dialyse s’arrête.',
+    label: 'Un rein',
+    shape: 'M125 40 Q190 40 190 120 Q190 200 125 200 Q80 200 92 150 Q115 120 92 90 Q80 40 125 40 Z',
+    weeks: 9,
+    steps: [
+      { week: 2, text: 'Semaine 2 : de nouveaux filtres, les néphrons, apparaissent.' },
+      { week: 5, text: 'Semaine 5 : le rein filtre déjà à 80 %.' },
+      { week: 9, text: 'Semaine 9 : la dialyse s’arrête.' },
     ],
   },
 } as const;
 type Case = keyof typeof CASES;
+const DURATION = 6000;
 
 const organe: ExhibitModule = {
-  mount(host) {
+  mount(host, { reducedMotion }) {
     const picks = Object.entries(CASES)
       .map(
-        ([k, c], i) =>
-          `<g class="organe__pick" data-case="${k}" transform="translate(${20 + i * 120} 10) scale(.4)"><rect width="200" height="220" rx="16"/><path d="${c.shape}"/></g>`,
+        ([k, c]) =>
+          `<button class="organe__pick" type="button" data-case="${k}" aria-pressed="false"><svg viewBox="0 0 240 240" aria-hidden="true"><path d="${c.shape}"/></svg>${c.label}</button>`,
       )
       .join('');
     const { root, say } = stage(
       host,
       'Repousser plutôt que greffer',
-      `<svg class="organe" viewBox="0 0 360 330" tabindex="0" role="application" aria-label="Choisissez un organe, puis frottez sa silhouette, ou appuyez plusieurs fois sur Entrée.">
-         <defs><clipPath id="organe-grow"><rect class="organe__grow" x="0" y="220" width="200" height="220"/></clipPath></defs>
-         <g class="organe__picks">${picks}</g>
-         <g class="organe__main" transform="translate(80 100)">
-           <path class="organe__ghost" fill="none" stroke="#f6c96a" stroke-width="2" stroke-dasharray="5 5"/>
-           <path class="organe__flesh" fill="#c68642" clip-path="url(#organe-grow)"/>
-         </g>
-       </svg>`,
-      '<p>Une injection de cellules réveille un pouvoir que la salamandre n’a jamais perdu. Touchez ce que le patient a perdu, puis frottez la silhouette dorée pour guider la repousse.</p>',
+      `<div class="organe">
+         <p class="organe__ask">Qu’a perdu le patient ?</p>
+         <div class="organe__picks">${picks}</div>
+         <svg class="organe__view" viewBox="0 0 320 240" aria-hidden="true">
+           <defs><clipPath id="organe-grow"><rect class="organe__grow" x="0" y="240" width="320" height="240"/></clipPath></defs>
+           <path class="organe__ghost"/>
+           <path class="organe__flesh" clip-path="url(#organe-grow)"/>
+           <g class="organe__syringe" transform="translate(250 60) rotate(30)"><rect x="-8" y="0" width="16" height="70" rx="3"/><rect class="organe__dose" x="-6" y="4" width="12" height="50"/><rect x="-14" y="-6" width="28" height="6"/><path d="M0 70 V96"/></g>
+         </svg>
+         <div class="organe__timeline"><i></i><span>Semaine 0</span></div>
+       </div>`,
+      '<p>Une injection de cellules réveille chez l’humain un pouvoir que la salamandre n’a jamais perdu : faire repousser ce qui manque.</p>',
     );
-    const svg = root.querySelector<SVGSVGElement>('.organe')!;
+    const view = root.querySelector<SVGSVGElement>('.organe__view')!;
     const grow = root.querySelector('.organe__grow')!;
+    const bar = root.querySelector<HTMLElement>('.organe__timeline i')!;
+    const label = root.querySelector('.organe__timeline span')!;
+    const syringe = root.querySelector('.organe__syringe')!;
     let chosen: Case | null = null;
-    let progress = 0;
-    let said = -1;
-    const render = () => {
-      grow.setAttribute('y', String(220 - 220 * (0.15 + 0.85 * progress)));
-      if (!chosen) return;
-      const weeks = CASES[chosen].weeks;
-      const reached = Math.min(weeks.length - 1, Math.floor(progress * weeks.length));
-      if (progress >= 1) {
-        svg.classList.add('is-done');
-        return say(`${weeks.at(-1)} Retour à la maison, guéri par son propre corps.`);
-      }
-      if (reached !== said) say(weeks[(said = reached)]!);
+    let frame = 0;
+    let running = false;
+
+    const show = (progress: number) => {
+      const c = CASES[chosen!];
+      const week = Math.floor(progress * c.weeks);
+      grow.setAttribute('y', String(240 - 240 * (0.2 + 0.8 * progress)));
+      bar.style.width = `${progress * 100}%`;
+      label.textContent = progress >= 1 ? `Semaine ${c.weeks} · guéri` : `Semaine ${week}`;
+      const reached = c.steps.filter((s) => s.week <= week || progress >= 1).at(-1);
+      if (reached)
+        say(
+          progress >= 1
+            ? `${reached.text} Le patient rentre chez lui, guéri par son propre corps.`
+            : reached.text,
+        );
     };
     const choose = (k: Case) => {
+      cancelAnimationFrame(frame);
+      running = false;
       chosen = k;
-      progress = 0;
-      said = -1;
-      svg.classList.remove('is-done');
       root
-        .querySelectorAll<SVGGElement>('.organe__pick')
-        .forEach((g) => g.classList.toggle('is-chosen', g.dataset.case === k));
+        .querySelectorAll<HTMLButtonElement>('.organe__pick')
+        .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.case === k)));
       root.querySelector('.organe__ghost')!.setAttribute('d', CASES[k].shape);
       root.querySelector('.organe__flesh')!.setAttribute('d', CASES[k].shape);
+      view.classList.add('is-ready');
+      view.classList.remove('is-injected', 'is-done');
+      show(0);
       say(
-        `Injection faite dans ${CASES[k].label}. Frottez la silhouette pour guider les cellules.`,
+        `${CASES[k].label} : il n’en reste qu’un petit morceau. Touchez la seringue pour injecter les cellules.`,
       );
-      render();
     };
-    const rub = (amount: number) => {
-      if (!chosen || progress >= 1) return;
-      progress = Math.min(1, progress + amount);
-      render();
+    const inject = () => {
+      if (!chosen || running || view.classList.contains('is-done')) return;
+      running = true;
+      view.classList.add('is-injected');
+      const done = () => {
+        running = false;
+        view.classList.add('is-done');
+        show(1);
+      };
+      if (reducedMotion) return done();
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / DURATION);
+        if (t >= 1) return done();
+        show(t);
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
     };
-    onClick<SVGGElement>(svg, '.organe__pick', (g) => choose(g.dataset.case as Case));
-    let last: { x: number; y: number } | null = null;
-    const main = root.querySelector('.organe__main')!;
-    main.addEventListener('pointermove', (e) => {
-      const p = { x: (e as PointerEvent).clientX, y: (e as PointerEvent).clientY };
-      if (last && (e as PointerEvent).buttons) rub(Math.hypot(p.x - last.x, p.y - last.y) / 2500);
-      last = p;
-    });
-    svg.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      e.preventDefault();
-      if (!chosen) choose('doigt');
-      else rub(0.12);
-    });
-    return () => host.replaceChildren();
+    onClick<HTMLButtonElement>(root, '.organe__pick', (b) => choose(b.dataset.case as Case));
+    syringe.addEventListener('click', inject);
+    view.addEventListener('click', inject);
+    say('Choisissez ce que le patient a perdu.');
+    return () => (cancelAnimationFrame(frame), host.replaceChildren());
   },
 };
 export default organe;

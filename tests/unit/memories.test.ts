@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { collection } from '../../src/content/exhibits';
 import type { Exhibit, ExhibitModule } from '../../src/content/types';
 import { EDITIONS, LENGTH, MOMENTS, TOTALS } from '../../src/exhibits/nuit-2007/night';
@@ -123,5 +123,33 @@ describe('the planet repaired', () => {
     expect(ppm(2025)).toBeCloseTo(425, 0);
     expect(ppm(2046)).toBeLessThan(ppm(2040));
     expect(ppm(2040)).toBeGreaterThan(ppm(2030));
+  });
+});
+
+describe('the first winter sleep', () => {
+  it('stops the heart when too cold, starts again, then reaches the graft day', async () => {
+    vi.useFakeTimers();
+    const { host, unmount } = await mount(exhibit('sommeil-d-hiver'));
+    const svg = host.querySelector('.hiver')!;
+    const key = (type: string, k: string) =>
+      svg.dispatchEvent(new KeyboardEvent(type, { key: k, bubbles: true }));
+    const status = () => host.querySelector('.simple__status')!.textContent;
+
+    key('keydown', 'Enter');
+    vi.advanceTimersByTime(300); // far too cold
+    expect(status()).toContain('s’est arrêté');
+    host.querySelector<HTMLButtonElement>('[data-reset]')!.click();
+
+    key('keydown', 'Enter');
+    vi.advanceTimersByTime(150); // 25 °C, in the safe zone
+    key('keyup', 'Enter');
+    expect(status()).toContain('Sommeil d’hiver atteint');
+    const next = host.querySelector<HTMLButtonElement>('[data-day="1"]')!;
+    while (!next.disabled) next.click();
+    expect(status()).toContain('greffon');
+    key('keydown', 'Enter');
+    expect(status()).toContain('Greffe réussie');
+    unmount();
+    vi.useRealTimers();
   });
 });

@@ -2,19 +2,28 @@ import type { ExhibitModule } from '../../content/types';
 import { onClick, stage } from '../simple';
 
 /**
- * « Le parlement sans pouvoir »: lay a bill on the table and the spheres light
- * up its fifty-year projections; the crowd decides. Then a candidate's
- * promises go on the table: send each one to « tenable » or « intenable ».
+ * « Le parlement sans pouvoir », in two clear steps. 1: open the bills to see
+ * what the AIs project for the next fifty years, then vote for one. 2: a
+ * candidate makes three promises; guess whether each holds, the AIs answer.
  */
 export const OPTIONS = [
   {
-    label: 'Baisser le prix de l’essence',
+    label: 'Essence moins chère',
+    pitch: 'Baisser de moitié les taxes sur l’essence.',
     scores: { climat: -30, sante: -10, budget: -20, emploi: 5 },
+    verdict: 'Plus de voitures, plus d’émissions, et un trou dans le budget.',
   },
-  { label: 'Trains de nuit gratuits', scores: { climat: 25, sante: 10, budget: -15, emploi: 15 } },
+  {
+    label: 'Trains de nuit gratuits',
+    pitch: 'Relier toutes les grandes villes d’Europe, gratuitement.',
+    scores: { climat: 25, sante: 10, budget: -15, emploi: 15 },
+    verdict: 'Moins d’avions, des emplois de cheminots ; un coût élevé mais stable.',
+  },
   {
     label: 'Rénover tous les logements',
+    pitch: 'Isoler chaque logement du pays d’ici 2060.',
     scores: { climat: 35, sante: 20, budget: -25, emploi: 30 },
+    verdict: 'Le meilleur bilan à long terme ; le plus cher au début.',
   },
 ];
 const AXES = [
@@ -25,130 +34,119 @@ const AXES = [
 ] as const;
 export const PROMISES = [
   {
-    text: 'Baisser tous les impôts et doubler les retraites',
+    text: 'Je baisserai tous les impôts et je doublerai les retraites.',
     holds: false,
     why: 'Intenable : il manquerait 140 milliards par an dès 2050.',
   },
   {
-    text: 'Planter un milliard d’arbres en dix ans',
+    text: 'Je ferai planter un milliard d’arbres en dix ans.',
     holds: true,
     why: 'Tenable, avec des essences adaptées au climat de 2060.',
   },
   {
-    text: 'Zéro chômage en un an',
+    text: 'Il n’y aura plus aucun chômeur dans un an.',
     holds: false,
     why: 'Intenable : aucun scénario calculé n’y parvient en moins de huit ans.',
   },
 ];
 
+const bars = (scores: Record<string, number>) =>
+  AXES.map(([k, l]) => {
+    const v = scores[k]!;
+    return `<div class="parl__row"><span>${l}</span><i class="parl__track"><b class="${v < 0 ? 'is-negative' : ''}" style="--v:${Math.abs(v) / 40}"></b></i><em>${v > 0 ? '+' : ''}${v}</em></div>`;
+  }).join('');
+
 const parlement: ExhibitModule = {
   mount(host) {
-    const spheres = Array.from({ length: 9 }, (_, i) => {
-      const a = (2 * Math.PI * i) / 9 - Math.PI / 2;
-      return `<circle class="parlement__ai" cx="${(400 + Math.cos(a) * 250).toFixed(0)}" cy="${(170 + Math.sin(a) * 60).toFixed(0)}" r="10"/>`;
-    }).join('');
-    const cards = OPTIONS.map(
-      (o, i) =>
-        `<g class="parlement__card" data-option="${i}" transform="translate(${220 + i * 180} 160)"><rect x="-84" y="-22" width="168" height="44" rx="6"/><text y="4" text-anchor="middle">${o.label.replace('Baisser le prix de l’essence', 'Essence moins chère').replace('Rénover tous les logements', 'Rénover les logements')}</text></g>`,
-    ).join('');
-    const gauges = AXES.map(
-      ([k, l], i) =>
-        `<g transform="translate(${130 + i * 180} 270)"><text y="-14" text-anchor="middle">${l}</text><rect x="-60" y="-6" width="120" height="12" rx="6" class="parlement__track"/><rect class="parlement__bar" data-axis="${k}" y="-6" height="12" rx="6" x="0" width="0"/><text class="parlement__value" data-value="${k}" y="24" text-anchor="middle"></text></g>`,
+    const laws = OPTIONS.map(
+      (o, i) => `<article class="parl__law" data-law="${i}">
+        <button class="parl__open" type="button" aria-expanded="false"><strong>${o.label}</strong><span>${o.pitch}</span><small>Voir le calcul des IA</small></button>
+        <div class="parl__proj" hidden>${bars(o.scores)}<p>${o.verdict}</p><button class="button button--primary" type="button" data-vote="${i}">Voter pour cette loi</button></div>
+      </article>`,
     ).join('');
     const { root, say } = stage(
       host,
       'Assemblée des citoyens, 2045',
-      `<svg class="parlement" viewBox="0 0 800 400" tabindex="0" role="application" aria-label="La salle du parlement. Touchez une loi, puis la foule pour voter.">
-        <rect width="800" height="400" fill="#07080f"/>
-        <ellipse cx="400" cy="175" rx="270" ry="70" fill="#4a3828"/>
-        ${spheres}
-        <g class="parlement__cards">${cards}</g>
-        <g class="parlement__promise" display="none"><rect x="220" y="146" width="360" height="56" rx="8"/><text x="400" y="179" text-anchor="middle"></text></g>
-        <g class="parlement__sides" display="none"><g class="parlement__side" data-holds="1"><rect x="10" y="90" width="140" height="130" rx="12"/><text x="80" y="160" text-anchor="middle">Tenable</text></g><g class="parlement__side" data-holds="0"><rect x="650" y="90" width="140" height="130" rx="12"/><text x="720" y="160" text-anchor="middle">Intenable</text></g></g>
-        <g class="parlement__gauges">${gauges}</g>
-        <g class="parlement__crowd">${Array.from({ length: 26 }, (_, i) => `<circle cx="${20 + i * 30}" cy="380" r="14"/>`).join('')}<text x="400" y="352" text-anchor="middle" class="parlement__vote"></text></g>
-      </svg>`,
-      '<p>Les IA ne votent pas : elles chiffrent les conséquences à cinquante ans de chaque choix. Posez une loi sur la table pour voir leurs calculs, puis touchez la foule pour voter.</p>',
+      `<div class="parl">
+         <div class="parl__chamber" aria-hidden="true">${'<i></i>'.repeat(9)}</div>
+         <p class="parl__step"></p>
+         <div class="parl__laws">${laws}</div>
+         <div class="parl__promise" hidden>
+           <p class="parl__quote"></p>
+           <div class="parl__verdicts"><button type="button" data-holds="1">Tenable</button><button type="button" data-holds="0">Intenable</button></div>
+         </div>
+       </div>`,
+      '<p>Les IA ne votent pas : elles calculent ce que chaque choix donnerait dans cinquante ans. C’est vous qui décidez.</p>',
       true,
     );
-    const svg = root.querySelector<SVGSVGElement>('.parlement')!;
-    const vote = root.querySelector('.parlement__vote')!;
-    const promise = root.querySelector<SVGGElement>('.parlement__promise')!;
-    const sides = root.querySelector<SVGGElement>('.parlement__sides')!;
-    let chosen = -1;
-    let phase: 'law' | 'promise' | 'done' = 'law';
+    const chamber = root.querySelector('.parl__chamber')!;
+    const step = root.querySelector('.parl__step')!;
+    const lawsEl = root.querySelector<HTMLElement>('.parl__laws')!;
+    const promise = root.querySelector<HTMLElement>('.parl__promise')!;
+    const quote = root.querySelector('.parl__quote')!;
+    const verdicts = root.querySelectorAll<HTMLButtonElement>('[data-holds]');
     let p = 0;
     let right = 0;
+    let timer = 0;
 
-    const pick = (i: number) => {
-      if (phase !== 'law') return;
-      chosen = i;
-      const option = OPTIONS[i]!;
-      root
-        .querySelectorAll<SVGGElement>('.parlement__card')
-        .forEach((g) => g.classList.toggle('is-chosen', g.dataset.option === String(i)));
-      svg.classList.add('is-computing');
-      for (const [axis] of AXES) {
-        const v = option.scores[axis];
-        const bar = root.querySelector(`[data-axis="${axis}"]`)!;
-        bar.setAttribute('x', String(v < 0 ? (v / 50) * 60 : 0));
-        bar.setAttribute('width', String((Math.abs(v) / 50) * 60));
-        bar.classList.toggle('is-negative', v < 0);
-        root.querySelector(`[data-value="${axis}"]`)!.textContent = `${v > 0 ? '+' : ''}${v}`;
-      }
-      vote.textContent = 'Touchez la foule pour voter';
-      say(`Projection pour « ${option.label} » : comparez, ou posez une autre loi.`);
+    const think = () => {
+      chamber.classList.remove('is-thinking');
+      void chamber.getBoundingClientRect();
+      chamber.classList.add('is-thinking');
     };
     const showPromise = () => {
       const current = PROMISES[p];
+      verdicts.forEach((b) => ((b.disabled = !current), b.removeAttribute('data-result')));
       if (!current) {
-        phase = 'done';
-        promise.setAttribute('display', 'none');
-        sides.setAttribute('display', 'none');
+        step.textContent = 'Fin de la séance';
+        quote.textContent = `${right} promesse${right > 1 ? 's' : ''} sur ${PROMISES.length} bien jugée${right > 1 ? 's' : ''}.`;
         return say(
-          `Promesses jugées : ${right} sur ${PROMISES.length}. Depuis 2045, aucune promesse n’arrive aux élections sans passer ce calcul.`,
+          'Depuis 2045, aucune promesse n’arrive aux élections sans avoir passé ce calcul.',
         );
       }
-      promise.querySelector('text')!.textContent = `« ${current.text} »`;
+      step.textContent = `Étape 2 sur 2 · Promesse ${p + 1} sur ${PROMISES.length} : tenable ou intenable ?`;
+      quote.textContent = `« ${current.text} »`;
     };
-    const castVote = () => {
-      if (phase !== 'law' || chosen < 0) return;
-      phase = 'promise';
-      vote.textContent = `Adopté : ${OPTIONS[chosen]!.label}`;
-      root.querySelector('.parlement__cards')!.setAttribute('display', 'none');
-      promise.removeAttribute('display');
-      sides.removeAttribute('display');
+
+    onClick<HTMLButtonElement>(root, '.parl__open', (open) => {
+      const law = open.closest<HTMLElement>('.parl__law')!;
+      const proj = law.querySelector<HTMLElement>('.parl__proj')!;
+      const show = proj.hidden === true;
+      proj.hidden = !show;
+      law.classList.toggle('is-open', show);
+      open.setAttribute('aria-expanded', String(show));
+      if (show) {
+        think();
+        say(
+          `Calcul des IA pour « ${OPTIONS[Number(law.dataset.law)]!.label} ». Comparez avec les autres lois, puis votez.`,
+        );
+      }
+    });
+    onClick<HTMLButtonElement>(root, '[data-vote]', (b) => {
+      const law = OPTIONS[Number(b.dataset.vote)]!;
+      lawsEl.hidden = true;
+      promise.hidden = false;
       say(
-        'Votre choix, en connaissance de cause. Deuxième épreuve : un candidat fait trois promesses. Envoyez chacune du côté « tenable » ou « intenable ».',
+        `Loi adoptée : « ${law.label} ». Votre choix, en connaissance de cause. Un candidat prend maintenant la parole.`,
       );
       showPromise();
-    };
-    const judge = (holds: boolean) => {
-      const current = PROMISES[p];
-      if (phase !== 'promise' || !current) return;
-      const ok = holds === current.holds;
-      if (ok) right++;
-      say(`${ok ? 'Juste.' : 'Raté.'} ${current.why}`);
-      p++;
-      setTimeout(showPromise, 1800);
-    };
-    onClick<SVGGElement>(svg, '.parlement__card', (g) => pick(Number(g.dataset.option)));
-    onClick(svg, '.parlement__crowd', castVote);
-    onClick<SVGGElement>(svg, '.parlement__side', (g) => judge(g.dataset.holds === '1'));
-    svg.addEventListener('keydown', (e) => {
-      const key = e.key;
-      if (phase === 'law' && ['1', '2', '3'].includes(key)) pick(Number(key) - 1);
-      else if (phase === 'law' && key === 'Enter') castVote();
-      else if (phase === 'promise' && key === 'ArrowLeft') judge(true);
-      else if (phase === 'promise' && key === 'ArrowRight') judge(false);
-      else return;
-      e.preventDefault();
     });
-    svg.setAttribute(
-      'aria-label',
-      'La salle du parlement. Touches 1, 2, 3 pour poser une loi, Entrée pour voter ; flèche gauche « tenable », droite « intenable ».',
-    );
-    return () => host.replaceChildren();
+    onClick<HTMLButtonElement>(root, '[data-holds]', (b) => {
+      const current = PROMISES[p];
+      if (!current || b.disabled) return;
+      const ok = (b.dataset.holds === '1') === current.holds;
+      if (ok) right++;
+      think();
+      verdicts.forEach((v) => {
+        v.disabled = true;
+        if ((v.dataset.holds === '1') === current.holds) v.dataset.result = 'right';
+      });
+      say(`${ok ? 'Bien vu.' : 'Raté.'} Les IA : ${current.why}`);
+      p++;
+      timer = window.setTimeout(showPromise, 2600);
+    });
+    step.textContent = 'Étape 1 sur 2 · Touchez une loi pour voir ce qu’en disent les IA';
+    return () => (clearTimeout(timer), host.replaceChildren());
   },
 };
 export default parlement;

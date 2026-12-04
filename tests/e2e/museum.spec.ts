@@ -121,8 +121,8 @@ test.describe('corridor (desktop)', () => {
 
     await goToYear(page, 1);
     await page.locator('.hint').click();
-    await dialog.locator('[data-option="1"]').click();
-    await expect(status).toContainText('Projection');
+    await dialog.locator('.parl__open').nth(1).click();
+    await expect(status).toContainText('Calcul des IA');
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
 

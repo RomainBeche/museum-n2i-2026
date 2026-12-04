@@ -576,11 +576,41 @@ svg text {
 .hiver__capsule {
   cursor: pointer;
 }
-.hiver__monitor {
-  cursor: pointer;
-}
 .hiver__beat {
+  stroke: #8fe8a0;
   animation: hiver-beat var(--beat, 1s) linear infinite;
+}
+.hiver__flat {
+  stroke: #f08a8a;
+  display: none;
+}
+.hiver.is-dead .hiver__beat {
+  display: none;
+}
+.hiver.is-dead .hiver__flat {
+  display: inline;
+}
+.hiver.is-dead .hiver__vitals {
+  fill: #f08a8a;
+}
+.hiver__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.hiver__nav[hidden],
+.simple [data-reset][hidden] {
+  display: none;
+}
+.hiver__nav .button {
+  min-width: 3rem;
+  font-size: 1.4rem;
+}
+.hiver__day {
+  min-width: 5rem;
+  text-align: center;
+  font: 600 1.15rem/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
 }
 @keyframes hiver-beat {
   50% {
@@ -608,85 +638,287 @@ svg text {
   font-size: 11px;
 }
 
-/* 2042 — rub the outline. */
+/* 2042 — pick, inject, watch it grow back. */
 .organe {
-  max-width: 28rem;
+  display: grid !important;
+  gap: 0.8rem;
+  padding: 1.25rem;
   background: radial-gradient(circle, #3a2c18, #14101e);
 }
-.organe__pick rect {
-  fill: #2a2438;
+.organe__ask {
+  margin: 0;
+  font: 600 1.05rem/1 var(--font-display);
+  text-align: center;
+}
+.organe__picks {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.organe__pick {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  width: 6.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: rgb(244 241 234 / 0.06);
+  color: inherit;
+  font: 600 0.9rem/1 var(--font-ui);
+  cursor: pointer;
+}
+.organe__pick svg {
+  width: 3.5rem;
+  height: 3.5rem;
 }
 .organe__pick path {
   fill: #c68642;
-  opacity: 0.6;
 }
-.organe__pick.is-chosen rect {
+.organe__pick[aria-pressed='true'] {
+  border-color: var(--gold, #d6ad62);
+  background: rgb(214 173 98 / 0.18);
+}
+.organe__view {
+  max-height: 16rem;
+  opacity: 0.25;
+  cursor: pointer;
+}
+.organe__view.is-ready {
+  opacity: 1;
+}
+.organe__ghost {
+  fill: none;
   stroke: #f6c96a;
-  stroke-width: 6;
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
 }
-.organe.is-done .organe__flesh {
-  filter: drop-shadow(0 0 8px #f6c96a);
+.organe__flesh {
+  fill: #c68642;
 }
-
-/* 2045 — the chamber. */
-.parlement__ai {
+.organe__view.is-done .organe__flesh {
+  filter: drop-shadow(0 0 10px #f6c96a);
+}
+.organe__syringe rect {
   fill: #e8f4ff;
-  filter: drop-shadow(0 0 6px #cfe8ff);
+  stroke: #9aa3ad;
+  stroke-width: 2;
 }
-.parlement.is-computing .parlement__ai {
-  animation: parlement-think 1.2s ease-in-out infinite alternate;
+.organe__syringe .organe__dose {
+  fill: #f6c96a;
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transition: transform 800ms var(--ease, ease);
 }
-@keyframes parlement-think {
-  to {
-    fill: #8fc4f0;
+.organe__syringe path {
+  stroke: #9aa3ad;
+  stroke-width: 3;
+}
+.organe__view.is-ready:not(.is-injected) .organe__syringe {
+  animation: organe-call 1.2s ease-in-out infinite;
+}
+@keyframes organe-call {
+  50% {
+    filter: drop-shadow(0 0 8px #f6c96a);
   }
 }
-.parlement__card rect,
-.parlement__promise rect {
-  fill: #f4f1ea;
-  stroke: #d6ad62;
-  stroke-width: 2;
+.organe__view.is-injected .organe__dose {
+  transform: scaleY(0);
+}
+.organe__timeline {
+  position: relative;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: #2a2438;
+  overflow: hidden;
+}
+.organe__timeline i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: linear-gradient(90deg, #c68642, #f6c96a);
+}
+.organe__timeline span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font: 600 0.85rem/1 var(--font-ui);
+}
+
+/* 2045 — bills to open and compare, then promises to judge. */
+.parl {
+  display: grid !important;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: radial-gradient(ellipse at 50% 0, #1f2a40, #07080f 70%);
+}
+.parl__chamber {
+  display: flex;
+  justify-content: center;
+  gap: 1.4rem;
+  padding: 0.8rem;
+  border-radius: 50%;
+  background: #4a3828;
+}
+.parl__chamber i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #e8f4ff;
+  box-shadow: 0 0 12px #cfe8ff;
+}
+.parl__chamber.is-thinking i {
+  animation: parl-think 300ms ease-in-out 4 alternate;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+.parl__chamber i:nth-child(odd) {
+  --d: 120;
+}
+@keyframes parl-think {
+  to {
+    background: #8fc4f0;
+    transform: translateY(-4px);
+  }
+}
+.parl__step {
+  margin: 0;
+  text-align: center;
+  font: 600 1rem/1.3 var(--font-display);
+}
+.parl__laws {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  align-items: start;
+}
+.parl__laws[hidden],
+.parl__promise[hidden],
+.parl__proj[hidden] {
+  display: none;
+}
+.parl__law {
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: rgb(244 241 234 / 0.06);
+}
+.parl__law.is-open {
+  border-color: var(--gold, #d6ad62);
+}
+.parl__open {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 0.9rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
   cursor: pointer;
 }
-.parlement__card.is-chosen rect {
-  fill: #ffe3b0;
-  stroke-width: 4;
+.parl__open strong {
+  font: 600 1.05rem/1.2 var(--font-display);
 }
-.parlement__card text,
-.parlement__promise text {
-  fill: #1a1408;
-  font: 600 13px/1 var(--font-ui);
-  pointer-events: none;
+.parl__open span {
+  font-size: 0.85rem;
+  color: var(--cream-dim, #cdbfa3);
 }
-.parlement__side rect {
-  fill: rgb(143 224 160 / 0.15);
-  stroke: #8fe0a0;
+.parl__open small {
+  color: var(--gold, #d6ad62);
+  font-weight: 600;
+}
+.parl__law.is-open .parl__open small {
+  display: none;
+}
+.parl__proj {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0 0.9rem 0.9rem;
+  font-size: 0.85rem;
+}
+.parl__proj p {
+  margin: 0.2rem 0;
+}
+.parl__row {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr 2.2rem;
+  align-items: center;
+  gap: 0.4rem;
+}
+.parl__row em {
+  font-style: normal;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.parl__track {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: #263552;
+}
+.parl__track b {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: calc(var(--v) * 50%);
+  border-radius: 5px;
+  background: #8fe0a0;
+  animation: parl-grow 600ms var(--ease, ease) both;
+}
+.parl__track b.is-negative {
+  inset: 0 50% 0 auto;
+  background: #f08a5a;
+}
+@keyframes parl-grow {
+  from {
+    width: 0;
+  }
+}
+.parl__promise {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+}
+.parl__quote {
+  max-width: 34rem;
+  margin: 0;
+  padding: 1rem 1.4rem;
+  border-radius: 18px 18px 18px 4px;
+  background: #f4f1ea;
+  color: #1a1408;
+  font: 600 1.15rem/1.4 var(--font-display);
+  text-align: center;
+}
+.parl__verdicts {
+  display: flex;
+  gap: 1rem;
+}
+.parl__verdicts button {
+  min-width: 10rem;
+  min-height: 3.5rem;
+  border: 2px solid #8fe0a0;
+  border-radius: 12px;
+  background: rgb(143 224 160 / 0.12);
+  color: inherit;
+  font: 600 1.1rem/1 var(--font-ui);
   cursor: pointer;
 }
-.parlement__side[data-holds='0'] rect {
-  fill: rgb(240 138 90 / 0.15);
-  stroke: #f08a5a;
+.parl__verdicts [data-holds='0'] {
+  border-color: #f08a5a;
+  background: rgb(240 138 90 / 0.12);
 }
-.parlement__side text,
-.parlement__gauges text,
-.parlement__vote {
-  fill: #f3e9d2;
-  font-size: 14px;
+.parl__verdicts button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
-.parlement__track {
-  fill: #263552;
+.parl__verdicts button[data-result='right'] {
+  opacity: 1;
+  box-shadow: 0 0 0 3px var(--cream, #f3e9d2);
 }
-.parlement__bar {
-  fill: #8fe0a0;
-}
-.parlement__bar.is-negative {
-  fill: #f08a5a;
-}
-.parlement__crowd {
-  cursor: pointer;
-}
-.parlement__crowd circle {
-  fill: #2a2c3a;
+@media (max-width: 900px) {
+  .parl__laws {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* 2046 — the floe and the bear. */
@@ -738,7 +970,7 @@ svg text {
     opacity: 0.4;
   }
   .hiver__beat,
-  .parlement.is-computing .parlement__ai {
+  .parl__chamber.is-thinking i {
     animation: none;
   }
 }
