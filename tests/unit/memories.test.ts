@@ -85,7 +85,6 @@ describe('CRISPR-Cas9', () => {
 describe('the simpler memories', () => {
   it.each([
     ['vaccin-hpv', '[data-choice="1"]', '70 sur 100'],
-    ['led-bleue', '[data-led="b"]', 'bleu'],
     ['accord-de-paris', 'button', '1,5 °C'],
     ['alphago', '[data-game="3"]', 'Lee Sedol trouve'],
     ['james-webb', 'button', 'Kourou'],
@@ -95,6 +94,15 @@ describe('the simpler memories', () => {
     expect(host.querySelector('.simple__status')!.textContent).toContain(text);
     unmount();
     expect(host.children).toHaveLength(0);
+  });
+
+  it('kepler-186f is found in the habitable zone', async () => {
+    const { host, unmount } = await mount(exhibit('kepler-186f'));
+    const orbit = host.querySelector<HTMLInputElement>('input')!;
+    orbit.value = '250';
+    orbit.dispatchEvent(new Event('input'));
+    expect(host.querySelector('.simple__status')!.textContent).toContain('Kepler-186f');
+    unmount();
   });
 
   it('chatgpt answers a question in the chat', async () => {

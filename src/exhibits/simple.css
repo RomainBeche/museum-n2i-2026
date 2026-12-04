@@ -76,32 +76,19 @@
   box-shadow: 0 0 8px #ffe3b0;
 }
 
-/* 2014 — a dark room lit by the LEDs switched on. */
-.led__room {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  background: radial-gradient(circle at 50% 35%, var(--light, #000) 0, transparent 70%), #05070d;
+/* 2015 — the curve bends when the gavel falls. */
+.paris path,
+.paris rect {
+  transition: opacity 800ms var(--ease, ease);
 }
-.led__bulb {
-  fill: var(--light, #222);
+.paris.is-adopted .paris__goal {
+  opacity: 1;
 }
-
-/* 2015 — 195 countries. */
-.paris__dots {
-  display: grid;
-  grid-template-columns: repeat(15, 1fr);
-  gap: 5px;
-  width: min(100%, 26rem);
-  padding: 1rem;
+.paris.is-adopted .paris__band {
+  opacity: 0.2;
 }
-.paris__dots span {
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #263552;
-}
-.paris__dots span.is-on {
-  background: #8fe0a0;
-  box-shadow: 0 0 6px #8fe0a0;
+.paris.is-adopted .paris__before {
+  opacity: 0.35;
 }
 
 /* 2016 — five games. */
@@ -159,10 +146,12 @@
 /* 2022 — a chat window. */
 .chat {
   display: grid;
-  align-content: end;
+  align-content: start;
   gap: 0.6rem;
   width: min(100%, 34rem);
-  min-height: 20rem;
+  height: min(24rem, calc(100dvh - 16rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 1rem;
   border-radius: var(--radius, 14px);
   background: #f4f1ea;

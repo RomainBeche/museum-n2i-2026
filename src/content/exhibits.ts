@@ -11,7 +11,7 @@ import crispr2012 from '../assets/artworks/2012-ciseaux-du-vivant.svg';
 import iphone2007 from '../assets/artworks/2007-premier-iphone.svg';
 import nuit2007 from '../assets/artworks/2007-nuit-de-l-info.svg';
 import vaccin2006 from '../assets/artworks/2006-vaccin-cancer.svg';
-import led2014 from '../assets/artworks/2014-led-bleue.svg';
+import kepler2014 from '../assets/artworks/2014-kepler-186f.svg';
 import paris2015 from '../assets/artworks/2015-accord-de-paris.svg';
 import alphago2016 from '../assets/artworks/2016-alphago.svg';
 import webb2021 from '../assets/artworks/2021-james-webb.svg';
@@ -136,7 +136,7 @@ export const entries: ExhibitEntry[] = [
       'Parce que l’intelligence artificielle est sortie des laboratoires pour entrer dans la vie de tout le monde, et pose des questions nouvelles sur le travail, l’école et la vérité.',
     cover: {
       src: chatgpt2022,
-      alt: 'Une fenêtre de discussion où clignote un curseur ; tout autour, des visages du monde entier la regardent.',
+      alt: 'Une fenêtre de discussion, avec en son centre le logo d’OpenAI et, en bas, un curseur qui clignote.',
     },
     media: {
       type: 'component',
@@ -202,36 +202,36 @@ export const entries: ExhibitEntry[] = [
       'Parce que le climat ne connaît pas de frontières, et que le monde entier a prouvé qu’il pouvait se mettre d’accord. Il reste à tenir ces promesses.',
     cover: {
       src: paris2015,
-      alt: 'La Terre tenue par des mains de toutes les couleurs de peau, sous la tour Eiffel, dans un ciel de crépuscule.',
+      alt: 'La Terre portée par des mains de toutes les couleurs de peau, sous la tour Eiffel, dans un ciel de crépuscule.',
     },
     media: {
       type: 'component',
-      label: 'L’adoption de l’accord',
+      label: 'Le coup de marteau qui plie la courbe',
       load: () => import('../exhibits/paris-2015/index').then((m) => m.default),
     },
     accent: '#8fe0a0',
     format: 'landscape', // the SVG is 1160 × 840
   },
   {
-    id: 'led-bleue',
+    id: 'kepler-186f',
     year: 2014,
-    title: 'La LED bleue',
+    title: 'Kepler-186f, une autre Terre ?',
     shortDescription:
-      'En 2014, Isamu Akasaki, Hiroshi Amano et Shuji Nakamura reçoivent le prix Nobel de physique pour la LED bleue, mise au point au début des années 1990.',
+      'En avril 2014, des astronomes annoncent Kepler-186f : la première planète de la taille de la Terre découverte dans la zone habitable d’une autre étoile.',
     extendedDescription:
-      'Les LED rouges existent depuis 1962, mais sans le bleu, impossible de produire une lumière blanche. Pendant trente ans, les chercheurs échouent. Les trois physiciens japonais y parviennent avec le nitrure de gallium. Couverte d’un luminophore jaune, une LED bleue donne du blanc : l’ampoule LED est née.',
+      'Elle se trouve à environ 500 années-lumière, dans la constellation du Cygne, et tourne en 130 jours autour d’une naine rouge, plus petite et plus froide que le Soleil. Elle est à peine plus grande que la Terre, et à la bonne distance de son étoile pour que de l’eau liquide puisse exister à sa surface. Le télescope spatial Kepler l’a repérée en guettant la petite baisse de lumière de l’étoile quand la planète passe devant.',
     whyItMatters:
-      'Parce que l’éclairage LED consomme bien moins d’énergie et dure bien plus longtemps, et qu’il peut fonctionner à l’énergie solaire là où il n’y a pas de réseau électrique.',
+      'Parce qu’elle a montré que des mondes semblables au nôtre existent ailleurs, et rendu un peu plus concrète une très vieille question : sommes-nous seuls ?',
     cover: {
-      src: led2014,
-      alt: 'Une pièce sombre éclairée par une seule ampoule suspendue, dont le cœur bleu se change en lumière blanche.',
+      src: kepler2014,
+      alt: 'Une planète rocheuse et bleutée, avec un océan sur lequel dérivent des nuages, sous un immense soleil rouge.',
     },
     media: {
       type: 'component',
-      label: 'Allumer les LED',
-      load: () => import('../exhibits/led-2014/index').then((m) => m.default),
+      label: 'Trouver la zone habitable',
+      load: () => import('../exhibits/kepler-2014/index').then((m) => m.default),
     },
-    accent: '#7fb0ff',
+    accent: '#ff9a70',
     format: 'small', // the SVG is 700 × 880
   },
   {

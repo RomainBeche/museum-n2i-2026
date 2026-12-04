@@ -29,7 +29,7 @@ const chatgpt: ExhibitModule = {
     const { root, say } = stage(
       host,
       'Fin novembre 2022',
-      '<div class="chat" aria-live="polite"><span class="chat__cursor" aria-hidden="true"></span></div>',
+      '<div class="chat" aria-live="polite" tabindex="0" aria-label="Conversation"><span class="chat__cursor" aria-hidden="true"></span></div>',
       `<p>Une simple fenêtre de discussion, et le monde entier se met à poser des questions à une machine. Posez-en une.</p><div class="simple__buttons">${buttons}</div><p class="simple__note">Réponses écrites pour le musée, pas générées.</p>`,
     );
     const chat = root.querySelector<HTMLElement>('.chat')!;
@@ -45,11 +45,14 @@ const chatgpt: ExhibitModule = {
       ask.textContent = question;
       const reply = document.createElement('p');
       cursor.before(ask, reply);
+      const follow = () => (chat.scrollTop = chat.scrollHeight);
+      follow();
       say('');
-      if (reducedMotion) return void (reply.textContent = answer);
+      if (reducedMotion) return void ((reply.textContent = answer), follow());
       let n = 0;
       timer = window.setInterval(() => {
         reply.textContent = answer.slice(0, (n += 2));
+        follow();
         if (n >= answer.length) clearInterval(timer);
       }, 25);
     });
