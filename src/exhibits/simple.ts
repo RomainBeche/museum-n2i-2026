@@ -1,24 +1,20 @@
 import './simple.css';
 
 /**
- * Shared frame for the lighter exhibits: a large scene on the left, which is
- * the thing to play with, and a short text panel with a live status.
+ * Shared frame for the lighter exhibits: a short text with a live status on
+ * top, then the large scene below, which is the thing to play with.
  */
-export function stage(
-  host: HTMLElement,
-  kicker: string,
-  visual: string,
-  side: string,
-  wide = false,
-) {
+export function stage(host: HTMLElement, kicker: string, visual: string, side: string) {
   host.innerHTML = `
-    <div class="simple${wide ? ' simple--wide' : ''}">
-      <div class="simple__visual">${visual}</div>
+    <div class="simple">
       <div class="simple__side">
-        <p class="simple__kicker">${kicker}</p>
-        ${side}
+        <div class="simple__text">
+          <p class="simple__kicker">${kicker}</p>
+          ${side}
+        </div>
         <p class="simple__status" aria-live="polite"></p>
       </div>
+      <div class="simple__visual">${visual}</div>
     </div>`;
   const root = host.firstElementChild as HTMLElement;
   const status = root.querySelector<HTMLElement>('.simple__status')!;

@@ -163,6 +163,8 @@
 }
 .placard__short,
 .placard__extended {
+  text-align: justify;
+  hyphens: auto;
   margin: 0 0 1rem;
   font-size: 1.02rem;
   line-height: 1.65;
@@ -182,6 +184,8 @@
 .placard__why p {
   margin: 0;
   line-height: 1.6;
+  text-align: justify;
+  hyphens: auto;
 }
 .placard__why[hidden],
 .placard__extended[hidden] {

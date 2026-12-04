@@ -5,7 +5,7 @@ export const copy = {
   introPremise:
     'Vous revenez de 2046. Le voyage n’a duré qu’un instant, mais vos souvenirs du futur commencent déjà à s’effacer. Ce musée les conserve : des réussites bien réelles, des inventions encore à venir, et les histoires humaines qui les ont rendues possibles.',
   introStart: 'Commencer la visite',
-  introHelp: 'Faites défiler pour avancer · Choisissez un tableau pour y entrer',
+  introHelp: 'Faites défiler pour avancer. Cliquez sur un tableau pour y entrer.',
   loading: 'Préparation du couloir…',
 
   railLabel: 'Œuvres du couloir, par année',

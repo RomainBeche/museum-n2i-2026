@@ -115,8 +115,6 @@
 }
 .controls .button {
   border-color: transparent;
-  background: none;
-  backdrop-filter: none;
   transition: color 200ms;
 }
 .controls .button:hover {
@@ -140,12 +138,14 @@
   min-height: 48px;
   padding: 0.6rem 1.4rem;
   border: 0;
-  background: none;
+  border-radius: 999px;
+  background: var(--glass);
+  backdrop-filter: blur(10px);
   color: var(--cream);
-  font: 500 1.1rem var(--font-display);
+  font: 500 1rem var(--font-display);
   white-space: nowrap;
   cursor: pointer;
-  text-shadow: 0 1px 8px rgb(0 0 0 / 0.9);
+  box-shadow: var(--shadow);
   transition: color 200ms;
   animation: hint-in var(--fade) var(--ease);
 }

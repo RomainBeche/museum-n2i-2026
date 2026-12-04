@@ -77,7 +77,6 @@ const parlement: ExhibitModule = {
          </div>
        </div>`,
       '<p>Les IA ne votent pas : elles calculent ce que chaque choix donnerait dans cinquante ans. C’est vous qui décidez.</p>',
-      true,
     );
     const chamber = root.querySelector('.parl__chamber')!;
     const step = root.querySelector('.parl__step')!;
