@@ -69,7 +69,7 @@ test.describe('corridor (desktop)', () => {
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog', { name: 'Le Pacte de la Planète Réparée' });
     await expect(dialog).toBeVisible();
-    await expect(dialog.locator('.exhibit__media img')).toBeVisible();
+    await expect(dialog.locator('.exhibit__media .pacte')).toBeVisible();
     await expect(page.locator('html')).toHaveClass(/corridor-hidden/);
 
     await page.keyboard.press('i');
@@ -142,7 +142,8 @@ test.describe('corridor (desktop)', () => {
     await page.mouse.move(640, 400);
     await page.mouse.wheel(0, 20_000);
     await page.waitForTimeout(600);
-    const units = await page.evaluate(() => window.scrollY / window.innerHeight);
+    // The entrance sits one screen below the top of the page.
+    const units = await page.evaluate(() => window.scrollY / window.innerHeight - 1);
     expect(units).toBeLessThan(1);
     await expect(page.locator('.rail__button').first()).toHaveAttribute('aria-current', 'true');
   });
@@ -172,27 +173,31 @@ test.describe('corridor (desktop)', () => {
     await expect(room).toBeVisible();
     await room.getByRole('button', { name: 'Revenir au début' }).click();
     await expect(room).toBeHidden();
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    // The entrance sits one screen below the top: above it hides the mirror.
+    await expect.poll(() => page.evaluate(() => window.scrollY - window.innerHeight)).toBe(0);
     await expect(page.getByRole('button', { name: 'Commencer la visite' })).toBeVisible();
     expect(errors).toEqual([]);
   });
 
-  test('hides a secret for visitors who try to walk back in time', async ({ page }) => {
+  test('hides a mirror behind the visitor, above the entrance', async ({ page }) => {
     const errors = watchErrors(page);
     await openCorridor(page);
+    const html = page.locator('html');
+    // The visit starts below the top of the page, facing the corridor.
+    expect(await page.evaluate(() => window.scrollY - window.innerHeight)).toBe(0);
+    await expect(html).not.toHaveAttribute('data-mirror');
     await page.mouse.move(640, 400);
-    const caption = page.locator('.mirror-caption');
-    await expect(caption).toBeHidden();
-    // Five quick attempts: the secret needs them within a few seconds, even on a slow CI.
-    for (let i = 0; i < 5; i++) {
-      await page.mouse.wheel(0, -200);
-      await page.waitForTimeout(250);
-    }
-    await expect(caption).toBeVisible();
-    await expect(caption).toContainText('le vôtre');
-    await page.mouse.wheel(0, 200);
-    await expect(caption).toBeHidden();
-    await expect(page.locator('html')).not.toHaveClass(/is-scroll-locked/);
+    // Scrolling up turns the visitor around; nothing on screen gives it away.
+    await expect(async () => {
+      await page.mouse.wheel(0, -300);
+      await expect(html).toHaveAttribute('data-mirror', '', { timeout: 300 });
+    }).toPass();
+    await expect(page.locator('.controls')).toBeHidden();
+    // Scrolling down turns back to the corridor.
+    await expect(async () => {
+      await page.mouse.wheel(0, 300);
+      await expect(html).not.toHaveAttribute('data-mirror', { timeout: 300 });
+    }).toPass();
     expect(errors).toEqual([]);
   });
 });

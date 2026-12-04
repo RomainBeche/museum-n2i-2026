@@ -1,30 +1,65 @@
 import {
   AdditiveBlending,
+  CanvasTexture,
   CapsuleGeometry,
   Group,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   PlaneGeometry,
   PointLight,
   SphereGeometry,
+  SRGBColorSpace,
   type Camera,
 } from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
-import { CORRIDOR, EXHIBIT } from './dimensions';
+import { CORRIDOR } from './dimensions';
 import { frameGeometry, frameMaterial } from './frames';
-import { textLabelTexture } from './textures';
+import { LABEL_FONT } from './textures';
 
-const WIDTH = 0.95;
-const HEIGHT = 1.35;
+const WIDTH = 1.25;
+const HEIGHT = 1.95;
 const CENTER_Y = 1.62;
 /** Layer seen only in the mirror. */
 const REFLECTION_ONLY = 1;
 
+/** The lines that light up around the mirror, the first one above it. */
+export const MIRROR_LINES = [
+  'Chaque exploit a un prix.',
+  'Des forêts rasées pour ouvrir la voie.',
+  'Des vies perdues en chemin.',
+  'Des ressources puisées sans compter.',
+  'Des peuples déplacés loin de leurs terres.',
+  'Des animaux sacrifiés pour avancer.',
+  'Des rivières détournées, des sols épuisés.',
+];
+/** Seconds between two lines, and the fade of each. */
+const LINE_GAP = 1.1;
+const LINE_FADE = 1.2;
+
+/** Soft white text with a glow, on a transparent canvas. */
+function glowText(text: string, px: number) {
+  const pad = px * 0.6;
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d')!;
+  const font = `400 ${px}px ${LABEL_FONT}`;
+  ctx.font = font;
+  c.width = Math.ceil(ctx.measureText(text).width + pad * 2);
+  c.height = Math.ceil(px * 1.6);
+  ctx.font = font;
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#f6f1e6';
+  ctx.shadowColor = 'rgba(255, 244, 225, 0.85)';
+  ctx.shadowBlur = px * 0.35;
+  ctx.fillText(text, pad, c.height / 2);
+  const texture = new CanvasTexture(c);
+  texture.colorSpace = SRGBColorSpace;
+  return { texture, aspect: c.width / c.height, pad: pad / c.height };
+}
+
 /**
- * The hidden exhibit: a mirror on the entrance wall, behind the visitor. In it
- * stands a figure of warm light where the visitor stands: the one memory the
- * collection was missing. Hidden until found.
+ * The hidden exhibit, on the entrance wall behind the visitor: a tall mirror.
+ * It reflects the room, and a figure of warm light where the visitor stands;
+ * around it, the costs of great feats light up one by one.
  */
 export function createMirror(camera: Camera) {
   const wallZ = CORRIDOR.back - 0.02;
@@ -34,7 +69,7 @@ export function createMirror(camera: Camera) {
   content.visible = false;
   group.add(content);
 
-  // The wall faces −z, toward the corridor.
+  // The wall faces −z, toward the corridor: local +x is the viewer's right.
   const wall = new Group();
   wall.position.set(0, 0, wallZ);
   wall.rotation.y = Math.PI;
@@ -42,7 +77,7 @@ export function createMirror(camera: Camera) {
 
   const glass = new Reflector(new PlaneGeometry(WIDTH, HEIGHT), {
     textureWidth: 1024,
-    textureHeight: 1024,
+    textureHeight: 1600,
     color: 0xb8b0a0,
   });
   glass.position.set(0, CENTER_Y, 0.01);
@@ -56,12 +91,37 @@ export function createMirror(camera: Camera) {
   frame.position.set(0, CENTER_Y, 0);
   wall.add(frame);
 
-  const labelGeom = new PlaneGeometry(EXHIBIT.labelWidth, EXHIBIT.labelHeight);
-  const labelTexture = textLabelTexture('2026', 'Vous — le souvenir manquant');
-  const labelMaterial = new MeshStandardMaterial({ map: labelTexture, roughness: 0.9 });
-  const label = new Mesh(labelGeom, labelMaterial);
-  label.position.set(WIDTH / 2 + 0.24 + EXHIBIT.labelWidth / 2, EXHIBIT.labelY, 0.01);
-  wall.add(label);
+  // The lines are drawn on first sight, once the web font has loaded.
+  const lineGeom = new PlaneGeometry(1, 1);
+  const lines: { material: MeshBasicMaterial; texture: CanvasTexture }[] = [];
+  const drawLines = () => {
+    const edge = WIDTH / 2 + 0.16;
+    MIRROR_LINES.forEach((text, i) => {
+      const first = i === 0;
+      const { texture, aspect, pad } = glowText(text, first ? 76 : 60);
+      const height = first ? 0.15 : 0.11;
+      const material = new MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      });
+      const mesh = new Mesh(lineGeom, material);
+      mesh.scale.set(height * aspect, height, 1);
+      const width = height * aspect;
+      const inset = pad * height; // the canvas padding around the text
+      if (first) mesh.position.set(0, CENTER_Y + HEIGHT / 2 + 0.24, 0.01);
+      else {
+        // Alternately left and right of the mirror, from the top down.
+        const left = i % 2 === 1;
+        const row = Math.floor((i - 1) / 2);
+        const x = left ? -edge - width / 2 + inset : edge + width / 2 - inset;
+        mesh.position.set(x, CENTER_Y + 0.6 - row * 0.6, 0.01);
+      }
+      wall.add(mesh);
+      lines.push({ material, texture });
+    });
+  };
 
   // A figure of light where the visitor stands, on a layer only the mirror sees.
   const figureMaterial = new MeshBasicMaterial({
@@ -83,17 +143,34 @@ export function createMirror(camera: Camera) {
   content.add(figure);
 
   // Present from the start, dark, so the shaders never recompile.
-  const light = new PointLight(0xffd29a, 0, 4, 1.6);
-  light.position.set(0, 2.5, wallZ - 0.8);
+  const light = new PointLight(0xffd29a, 0, 5, 1.6);
+  light.position.set(0, 2.6, wallZ - 1);
   group.add(light);
+
+  /** Seconds spent facing the mirror; the lines appear one after the other. */
+  let facing = -1;
 
   return {
     group,
-    /** Where the camera stands to look into the mirror. */
-    shot: { x: 0, y: 1.6, distance: -(wallZ - 1.95), yaw: Math.PI, pitch: 0 },
-    reveal(visible: boolean) {
+    /**
+     * How far the visitor has turned toward the mirror, from 0 to 1. Returns
+     * whether anything changed on screen.
+     */
+    update(turn: number, dt: number, reducedMotion: boolean): boolean {
+      const visible = turn > 0.01;
+      const changed = visible !== content.visible || visible;
       content.visible = visible;
-      light.intensity = visible ? 1.8 : 0;
+      light.intensity = 1.8 * turn;
+      if (!visible) return changed;
+      if (!lines.length) drawLines();
+      // The lines wait until the visitor faces the mirror, and fade if they turn away.
+      if (turn > 0.95) facing = Math.max(0, facing) + dt;
+      else if (turn < 0.5) facing = -1;
+      lines.forEach(({ material }, i) => {
+        const t = reducedMotion ? 1 : (facing - 0.6 - i * LINE_GAP) / LINE_FADE;
+        material.opacity = facing < 0 ? 0 : Math.min(1, Math.max(0, t));
+      });
+      return changed;
     },
     /** Keeps the figure where the visitor stands. */
     follow(x: number, distance: number) {
@@ -103,9 +180,8 @@ export function createMirror(camera: Camera) {
       glass.dispose();
       frameGeom.dispose();
       gold.dispose();
-      labelGeom.dispose();
-      labelTexture.dispose();
-      labelMaterial.dispose();
+      lineGeom.dispose();
+      lines.forEach(({ material, texture }) => (material.dispose(), texture.dispose()));
       bodyGeom.dispose();
       headGeom.dispose();
       figureMaterial.dispose();

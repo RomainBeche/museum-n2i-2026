@@ -5,6 +5,12 @@ import type { Timeline } from './timeline';
  * length, so wheel, trackpad, touch, keyboard and the scrollbar all just work.
  */
 
+/**
+ * Scroll units before the entrance, above where the visit starts: scrolling up
+ * into them turns the visitor around, toward the hidden mirror.
+ */
+export const BEHIND_UNITS = 1;
+
 let savedScrollY: number | null = null;
 
 /** Remembers the scroll position and freezes the page behind a full-screen exhibit. */
@@ -28,7 +34,7 @@ export function getSavedScrollY(): number | null {
 }
 
 export interface CorridorScroll {
-  /** Current position in timeline units. */
+  /** Current position in timeline units; negative behind the entrance. */
   units(): number;
   scrollToUnits(units: number, reducedMotion: boolean): void;
   scrollToExhibit(id: string, reducedMotion: boolean): void;
@@ -39,10 +45,11 @@ export interface CorridorScroll {
 export function createCorridorScroll(track: HTMLElement, timeline: Timeline): CorridorScroll {
   const listeners = new Set<(units: number) => void>();
   const unitPx = () => Math.max(1, window.innerHeight);
-  const units = () => window.scrollY / unitPx();
+  const units = () => window.scrollY / unitPx() - BEHIND_UNITS;
+  const topOf = (u: number) => (u + BEHIND_UNITS) * unitPx();
 
   const layout = () => {
-    track.style.height = `${(timeline.totalUnits + 1) * unitPx()}px`;
+    track.style.height = `${(timeline.totalUnits + 1 + BEHIND_UNITS) * unitPx()}px`;
   };
 
   let frame = 0;
@@ -60,7 +67,7 @@ export function createCorridorScroll(track: HTMLElement, timeline: Timeline): Co
   const onResize = () => {
     if (document.documentElement.classList.contains('is-scroll-locked')) return;
     layout();
-    window.scrollTo({ top: lastUnits * unitPx(), behavior: 'instant' });
+    window.scrollTo({ top: topOf(lastUnits), behavior: 'instant' });
   };
   const rememberUnits = (u: number) => (lastUnits = u);
   listeners.add(rememberUnits);
@@ -70,7 +77,7 @@ export function createCorridorScroll(track: HTMLElement, timeline: Timeline): Co
   window.addEventListener('resize', onResize);
 
   const scrollToUnits = (u: number, reducedMotion: boolean) => {
-    window.scrollTo({ top: u * unitPx(), behavior: reducedMotion ? 'instant' : 'smooth' });
+    window.scrollTo({ top: topOf(u), behavior: reducedMotion ? 'instant' : 'smooth' });
   };
 
   return {

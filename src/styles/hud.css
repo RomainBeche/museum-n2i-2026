@@ -11,8 +11,8 @@
 .is-exhibit-opening .hud {
   opacity: 0;
 }
-/* In the mirror only the caption remains. */
-[data-mirror] .hud > :not(.mirror-caption) {
+/* Facing the mirror, nothing on screen: only the live region remains. */
+[data-mirror] .hud > :not([data-live]) {
   opacity: 0;
   visibility: hidden;
   transition:
@@ -159,46 +159,6 @@
   from {
     opacity: 0;
     translate: -50% 8px;
-  }
-}
-
-/* The hidden mirror's caption */
-.mirror-caption {
-  position: absolute;
-  left: 50%;
-  bottom: max(1.5rem, 8vh);
-  translate: -50% 0;
-  width: min(92vw, 34rem);
-  padding: 1rem 1.4rem;
-  border: 1px solid var(--hairline);
-  border-radius: 18px;
-  background: rgb(10 17 31 / 0.7);
-  backdrop-filter: blur(10px);
-  text-align: center;
-  animation: caption-in 1.2s 1.4s var(--ease) both;
-}
-.mirror-caption[hidden] {
-  display: none;
-}
-.mirror-caption__text {
-  margin: 0;
-  font: 500 clamp(1.05rem, 2.2vw, 1.3rem) / 1.5 var(--font-display);
-}
-.mirror-caption__exit {
-  margin: 0.4rem 0 0;
-  color: var(--cream-dim);
-  font-size: 0.85rem;
-}
-@keyframes caption-in {
-  from {
-    opacity: 0;
-    translate: -50% 10px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mirror-caption {
-    animation-duration: 150ms;
-    animation-delay: 0s;
   }
 }
 

@@ -15,12 +15,12 @@ import { carpetTexture, floorTexture, wallTexture } from './textures';
 export const brass = () =>
   new MeshStandardMaterial({ color: 0x8a7350, metalness: 0.75, roughness: 0.5 });
 
-/** Width and depth of the brass uprights in the corners of the end wall. */
+/** Width and depth of the brass uprights in the corners of the end walls. */
 export const CORNER_TRIM = 0.035;
 /** The brass rail just under the crown molding: its centre height and its height. */
 export const TOP_RAIL = { y: CORRIDOR.height - 0.175, height: 0.03 } as const;
 
-/** Bare floor between the end of the carpet and the door, in metres. */
+/** Bare floor between each end of the carpet and the end walls, in metres. */
 const CARPET_GAP = 0.35;
 
 /** Shared midnight-blue material for the end walls. */
@@ -67,8 +67,8 @@ export function buildArchitecture(endDistance: number) {
   floor.position.set(0, 0, midZ);
   group.add(floor);
 
-  // Carpet: it stops a little before the door.
-  const carpetLength = length - CARPET_GAP;
+  // Carpet: it stops a little before the door, and before the entrance wall.
+  const carpetLength = length - 2 * CARPET_GAP;
   const carpetMap = keep(carpetTexture());
   carpetMap.repeat.set(1, carpetLength / 3);
   const carpet = new Mesh(
@@ -76,7 +76,7 @@ export function buildArchitecture(endDistance: number) {
     keep(new MeshStandardMaterial({ map: carpetMap, roughness: 1 })),
   );
   carpet.rotation.x = -Math.PI / 2;
-  carpet.position.set(0, 0.006, back - carpetLength / 2);
+  carpet.position.set(0, 0.006, back - CARPET_GAP - carpetLength / 2);
   group.add(carpet);
 
   // Ceiling
@@ -106,20 +106,30 @@ export function buildArchitecture(endDistance: number) {
   }
 
   // Brass picture rail under the crown molding. It stops against the brass
-  // upright in each corner of the end wall (built in door.ts).
-  const topRailLength = length - CORNER_TRIM;
+  // upright in each corner of the end walls (the far one built in door.ts).
+  const topRailLength = length - 2 * CORNER_TRIM;
   const topRailGeometry = keep(new BoxGeometry(CORNER_TRIM, TOP_RAIL.height, topRailLength));
   for (const side of [-1, 1]) {
     const rail = new Mesh(topRailGeometry, brassMaterial);
-    rail.position.set(side * (half - CORNER_TRIM / 2), TOP_RAIL.y, back - topRailLength / 2);
+    rail.position.set(side * (half - CORNER_TRIM / 2), TOP_RAIL.y, midZ);
     group.add(rail);
   }
 
   // Entrance wall behind the visitor.
-  const entrance = new Mesh(keep(new PlaneGeometry(width, height)), keep(endWallMaterial()));
+  // A little lighter than the far wall: the hidden mirror hangs on it.
+  const entranceMaterial = keep(endWallMaterial());
+  entranceMaterial.color.setHex(0x1c2a44);
+  const entrance = new Mesh(keep(new PlaneGeometry(width, height)), entranceMaterial);
   entrance.position.set(0, height / 2, back);
   entrance.rotation.y = Math.PI;
   group.add(entrance);
+  const uprightTop = TOP_RAIL.y + TOP_RAIL.height / 2;
+  const upright = keep(new BoxGeometry(CORNER_TRIM, uprightTop, CORNER_TRIM));
+  for (const side of [-1, 1]) {
+    const corner = new Mesh(upright, brassMaterial);
+    corner.position.set(side * (half - CORNER_TRIM / 2), uprightTop / 2, back - CORNER_TRIM / 2);
+    group.add(corner);
+  }
 
   return {
     group,

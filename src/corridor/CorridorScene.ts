@@ -15,6 +15,7 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { Exhibit } from '../content/types';
+import { BEHIND_UNITS } from '../navigation/scroll';
 import type { CameraPose, Timeline } from '../navigation/timeline';
 import { yawFor } from '../navigation/timeline';
 import { clamp, damp, easeInOutCubic, lerp } from '../utils/motion';
@@ -30,7 +31,10 @@ import { createMirror } from './mirror';
 export interface CorridorOptions {
   canvas: HTMLCanvasElement;
   timeline: Timeline;
-  /** Called once per frame: advances the visitor's pace, returns the camera position in timeline units. */
+  /**
+   * Called once per frame: advances the visitor's pace, returns the camera
+   * position in timeline units. Below 0 the visitor turns toward the mirror.
+   */
   advance: (dt: number) => number;
   reducedMotion: boolean;
   /** A painting was clicked; `focused` tells whether it is the one being faced. */
@@ -53,9 +57,6 @@ export interface Corridor {
   closeDoor(): Promise<void>;
   /** Shuts the door at once and hands the camera back to the visit. */
   resetDoor(): void;
-  /** The camera turns around to face the hidden mirror. */
-  lookInMirror(): Promise<void>;
-  leaveMirror(): Promise<void>;
   /** For diagnostics and tests. */
   stats(): { liveFrames: number; drawCalls: number };
   dispose(): void;
@@ -68,8 +69,8 @@ const FOG_COLOR = 0x05080f;
 const ZOOM_MS = 900;
 const ZOOM_BACK_MS = 700;
 const DOOR_WALK_MS = 1500;
-const MIRROR_TURN_MS = 2200;
-const MIRROR_BACK_MS = 1600;
+/** Metres the visitor steps away from the mirror while turning, to see it whole. */
+const MIRROR_STEP = 0.35;
 
 interface Shot {
   x: number;
@@ -137,13 +138,18 @@ export function createCorridor(options: CorridorOptions): Corridor {
 
   // ---- Camera state -------------------------------------------------------
   let pose: CameraPose = timeline.poseAt(0);
-  const poseShot = (): Shot => ({
-    x: pose.x,
-    y: CORRIDOR.eyeHeight,
-    distance: pose.distance,
-    yaw: pose.yaw,
-    pitch: pose.pitch,
-  });
+  /** How far the visitor has turned toward the mirror, from 0 to 1. */
+  let turn = 0;
+  const poseShot = (): Shot => {
+    const k = easeInOutCubic(turn);
+    return {
+      x: pose.x,
+      y: CORRIDOR.eyeHeight,
+      distance: pose.distance + MIRROR_STEP * k,
+      yaw: pose.yaw + Math.PI * k,
+      pitch: pose.pitch,
+    };
+  };
   const current: Shot = poseShot();
   const emphasis = new Float32Array(exhibits.length);
   const indexById = new Map(exhibits.map((e, i) => [e.id, i]));
@@ -242,11 +248,14 @@ export function createCorridor(options: CorridorOptions): Corridor {
     frame = requestAnimationFrame(tick);
     // Motion follows real time even on a slow renderer (a few frames per second);
     // the cap only stops a jump after the tab comes back from the background.
-    const dt = Math.min(0.5, (now - last) / 1000);
+    // The first frame time may predate `last`: never step backwards.
+    const dt = clamp((now - last) / 1000, 0, 0.5);
     last = now;
     elapsed += dt;
 
-    pose = timeline.poseAt(options.advance(dt));
+    const units = options.advance(dt);
+    turn = clamp(-units / BEHIND_UNITS, 0, 1);
+    pose = timeline.poseAt(units);
     const before = { ...current };
 
     if (motion) {
@@ -281,12 +290,13 @@ export function createCorridor(options: CorridorOptions): Corridor {
     liveSet.update(current.distance);
     ceiling.update(current.distance);
     mirror.follow(current.x, current.distance);
+    const mirrorChanged = mirror.update(turn, dt, reducedMotion);
     updateSpots();
     if (!reducedMotion) dust.update(dt, elapsed, -current.distance);
     dust.points.visible = !reducedMotion;
 
     // With reduced motion nothing animates on its own: render only on change.
-    if (moved || dirty || !reducedMotion || motion || doorMoving) {
+    if (moved || dirty || !reducedMotion || motion || doorMoving || mirrorChanged) {
       applyCamera();
       renderer.render(scene, camera);
       dirty = reducedMotion ? moved : false;
@@ -405,13 +415,6 @@ export function createCorridor(options: CorridorOptions): Corridor {
       held = null;
       void door.swing(false, true);
       dirty = true;
-    },
-    async lookInMirror() {
-      mirror.reveal(true);
-      await moveTo(() => mirror.shot, MIRROR_TURN_MS, -1, true);
-    },
-    async leaveMirror() {
-      await moveTo(poseShot, MIRROR_BACK_MS, -1, false);
     },
     stats: () => ({ liveFrames: liveSet.size(), drawCalls: renderer.info.render.calls }),
     dispose() {

@@ -1,5 +1,6 @@
 import { clampLead, createPacer } from '../navigation/pacing';
 import {
+  BEHIND_UNITS,
   createCorridorScroll,
   saveAndLockScroll,
   unlockAndRestoreScroll,
@@ -12,8 +13,6 @@ import type { ExhibitStage } from '../ui/exhibitFlow';
 export const ENTER_THRESHOLD = 0.6;
 /** Black fade used when jumping far along the corridor. */
 const TELEPORT_FADE_MS = 320;
-/** The hidden mirror: try to walk back past the entrance this many times, quickly. */
-export const SECRET = { attempts: 5, withinMs: 4000 } as const;
 
 export interface CorridorVisit {
   /** Walks to an artwork; far jumps fade to black instead. `instant` skips both. */
@@ -48,13 +47,14 @@ export async function mountCorridorMode(
   const { createCorridor } = await import('../corridor/CorridorScene');
   const scroll = createCorridorScroll(elements.track, timeline);
   const root = document.documentElement;
+  // The visit starts at the entrance, not at the top: the mirror stays a secret.
+  if (scroll.units() < 0) scroll.scrollToUnits(0, true);
   const pacer = createPacer();
   pacer.set(scroll.units());
 
   /** Where the camera walks on its own (arrows, rail, start button), in units. */
   let autopilot: number | null = null;
   let teleporting = false;
-  let inMirror = false;
 
   // ---- Pace: the camera follows the scroll, never faster than a walk --------
   let synced = Number.NaN;
@@ -62,14 +62,18 @@ export async function mountCorridorMode(
     if (units === synced) return;
     synced = units;
     const pose = timeline.poseAt(units);
+    // Behind the entrance the visitor turns around, toward the hidden mirror.
+    const turn = -units / BEHIND_UNITS;
     store.set({
-      currentIndex: timeline.nearestIndex(units),
+      currentIndex: timeline.nearestIndex(Math.max(0, units)),
       focusId: pose.focusId,
-      canEnter: pose.focusStrength > ENTER_THRESHOLD,
+      canEnter: pose.focusStrength > ENTER_THRESHOLD && turn <= 0,
       atDoor: units >= timeline.totalUnits - 0.05,
+      mirror: turn > 0.5,
+      secretFound: store.get().secretFound || turn > 0.9,
     });
-    // The intro fades out as the visit begins.
-    const intro = Math.max(0, 1 - units / 0.5);
+    // The intro fades out as the visit begins, or as the visitor turns around.
+    const intro = Math.max(0, 1 - Math.abs(units) / 0.5);
     root.style.setProperty('--intro-opacity', intro.toFixed(3));
     root.toggleAttribute('data-intro-gone', intro < 0.05);
   };
@@ -115,7 +119,7 @@ export async function mountCorridorMode(
 
   const busy = () => {
     const { openId, doorOpen } = store.get();
-    return teleporting || inMirror || doorOpen || !!openId;
+    return teleporting || doorOpen || !!openId;
   };
 
   const fade = (on: boolean) =>
@@ -145,88 +149,19 @@ export async function mountCorridorMode(
     else autopilot = units;
   };
 
-  // ---- The hidden mirror ----------------------------------------------------
-  let attempts: number[] = [];
-  let lastUpwardWheel = Number.NEGATIVE_INFINITY;
-  let touchStartY: number | null = null;
-  let touchCounted = false;
-
-  const enterMirror = async () => {
-    inMirror = true;
+  // ---- User input: cancels the autopilot ----------------------------------
+  const onWheel = () => {
     autopilot = null;
-    root.classList.add('is-scroll-locked');
-    store.set({ mirror: true, secretFound: true });
-    await corridor.lookInMirror();
-  };
-  let leaving = false;
-  const leaveMirror = async () => {
-    if (!inMirror || leaving) return;
-    leaving = true;
-    store.set({ mirror: false });
-    await corridor.leaveMirror();
-    root.classList.remove('is-scroll-locked');
-    inMirror = false;
-    leaving = false;
-  };
-  /** One attempt to walk back past the entrance. */
-  const tryBack = () => {
-    if (busy() || pacer.get() > 0.02 || window.scrollY > 1) return;
-    const now = performance.now();
-    attempts = [...attempts.filter((t) => now - t < SECRET.withinMs), now];
-    if (attempts.length >= SECRET.attempts) {
-      attempts = [];
-      void enterMirror();
-    }
-  };
-
-  // ---- User input: cancels the autopilot, feeds the secret ----------------
-  const onWheel = (event: WheelEvent) => {
-    autopilot = null;
-    if (inMirror) {
-      if (event.deltaY > 0) void leaveMirror();
-      return;
-    }
-    if (event.deltaY >= 0) return;
-    // A single flick sends a burst of wheel events: count the burst once.
-    const now = performance.now();
-    const fresh = now - lastUpwardWheel > 300;
-    lastUpwardWheel = now;
-    if (fresh) tryBack();
   };
   const onKeyDown = (event: KeyboardEvent) => {
-    if (inMirror) {
-      if (['ArrowDown', 'PageDown', ' ', 'End', 'Escape', 'Enter'].includes(event.key)) {
-        event.preventDefault();
-        void leaveMirror();
-      }
-      return;
-    }
     if (NATIVE_SCROLL_KEYS.includes(event.key)) autopilot = null;
-    if (!event.repeat && ['ArrowUp', 'PageUp', 'Home'].includes(event.key)) tryBack();
   };
-  const onTouchStart = (event: TouchEvent) => {
+  const onTouchStart = () => {
     autopilot = null;
-    touchStartY = event.touches[0]?.clientY ?? null;
-    touchCounted = false;
-  };
-  const onTouchMove = (event: TouchEvent) => {
-    const y = event.touches[0]?.clientY;
-    if (touchStartY === null || y === undefined) return;
-    if (inMirror) {
-      if (touchStartY - y > 40) void leaveMirror();
-    } else if (!touchCounted && y - touchStartY > 60) {
-      touchCounted = true;
-      tryBack();
-    }
-  };
-  const onPointerDown = () => {
-    if (inMirror) void leaveMirror();
   };
   window.addEventListener('wheel', onWheel, { passive: true });
   document.addEventListener('keydown', onKeyDown);
   window.addEventListener('touchstart', onTouchStart, { passive: true });
-  window.addEventListener('touchmove', onTouchMove, { passive: true });
-  window.addEventListener('pointerdown', onPointerDown);
 
   const unsubscribeStore = store.subscribe((state, previous) => {
     if (state.reducedMotion !== previous.reducedMotion)
@@ -298,8 +233,6 @@ export async function mountCorridorMode(
       window.removeEventListener('wheel', onWheel);
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('touchstart', onTouchStart);
-      window.removeEventListener('touchmove', onTouchMove);
-      window.removeEventListener('pointerdown', onPointerDown);
       unsubscribeStore();
       scroll.dispose();
       corridor.dispose();

@@ -14,8 +14,8 @@ export interface HudActions {
 
 /**
  * Heads-up display: the year rail (one Tab stop, arrows inside), previous /
- * next buttons, the « Entrer dans l'œuvre » / « Ouvrir la porte » hint, the
- * mirror's caption and a polite live region announcing the artwork in view.
+ * next buttons, the « Entrer dans l'œuvre » / « Ouvrir la porte » hint and a
+ * polite live region announcing the artwork in view (and the hidden mirror).
  */
 export function createHud(
   root: HTMLElement,
@@ -49,17 +49,12 @@ export function createHud(
     <button type="button" class="hint" data-action="enter" hidden>
       <span class="hint__text" data-hint-text>${copy.enterHint}</span>
     </button>
-    <div class="mirror-caption" data-mirror-caption hidden>
-      <p class="mirror-caption__text">${copy.mirrorCaption}</p>
-      <p class="mirror-caption__exit">${copy.mirrorExit}</p>
-    </div>
     <p class="visually-hidden" role="status" aria-live="polite" data-live></p>
   `;
 
   const buttons = [...root.querySelectorAll<HTMLButtonElement>('.rail__button')];
   const hint = root.querySelector<HTMLButtonElement>('[data-action="enter"]')!;
   const hintText = root.querySelector<HTMLElement>('[data-hint-text]')!;
-  const mirrorCaption = root.querySelector<HTMLElement>('[data-mirror-caption]')!;
   const live = root.querySelector<HTMLParagraphElement>('[data-live]')!;
   let rovingIndex = 0;
 
@@ -125,8 +120,7 @@ export function createHud(
     const focused = exhibits.find((e) => e.id === state.focusId);
     if (door) hint.setAttribute('aria-label', copy.doorLabel);
     else if (focused) hint.setAttribute('aria-label', copy.enterLabel(focused.year, focused.title));
-    mirrorCaption.hidden = !state.mirror;
-    if (state.mirror && !previous?.mirror) live.textContent = copy.mirrorCaption;
+    if (state.mirror && !previous?.mirror) live.textContent = copy.mirrorAnnounce;
     document.documentElement.toggleAttribute('data-mirror', state.mirror);
 
     // Announce the artwork in view, without chattering while scrolling past.

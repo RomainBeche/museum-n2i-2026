@@ -26,12 +26,11 @@ export const copy = {
       : `Vous avez retrouvé ${found} souvenir${found > 1 ? 's' : ''} sur ${total}…`,
   finalText:
     'Vous voici de retour dans le présent. Ces souvenirs vous appartiennent désormais : à vous de les rendre possibles.',
-  finalSecret: 'Et un de plus, que personne ne vous a montré : le vôtre, en 2026.',
+  finalSecret: 'Et un de plus, que personne ne vous a montré : le Miroir du prix à payer.',
   finalRestart: 'Revenir au début',
   finalBack: 'Retourner dans le couloir',
 
-  mirrorCaption: 'Un souvenir manquait à la collection : le vôtre. 2026, l’année où tout commence.',
-  mirrorExit: 'Faites défiler vers le bas pour reprendre la visite.',
+  mirrorAnnounce: 'Derrière vous, un miroir : le Miroir du prix à payer. Chaque exploit a un prix.',
 
   exhibitBackShort: 'Retour',
   infoHide: 'Masquer les informations',
