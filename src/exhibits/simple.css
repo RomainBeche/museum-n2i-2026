@@ -42,7 +42,6 @@
   display: grid;
   gap: 0.9rem;
   padding: 1.25rem;
-  border: 1px solid var(--hairline);
   border-radius: var(--radius, 14px);
   background: rgb(15 26 46 / 0.6);
   line-height: 1.5;
@@ -661,7 +660,7 @@ svg text {
   gap: 0.2rem;
   width: 6.5rem;
   padding: 0.5rem;
-  border: 1px solid var(--hairline);
+  border: 0;
   border-radius: 12px;
   background: rgb(244 241 234 / 0.06);
   color: inherit;
@@ -676,7 +675,6 @@ svg text {
   fill: #c68642;
 }
 .organe__pick[aria-pressed='true'] {
-  border-color: var(--gold, #d6ad62);
   background: rgb(214 173 98 / 0.18);
 }
 .organe__view {
@@ -799,12 +797,11 @@ svg text {
   display: none;
 }
 .parl__law {
-  border: 1px solid var(--hairline);
   border-radius: 12px;
   background: rgb(244 241 234 / 0.06);
 }
 .parl__law.is-open {
-  border-color: var(--gold, #d6ad62);
+  background: rgb(214 173 98 / 0.14);
 }
 .parl__open {
   display: grid;
@@ -896,16 +893,14 @@ svg text {
 .parl__verdicts button {
   min-width: 10rem;
   min-height: 3.5rem;
-  border: 2px solid #8fe0a0;
-  border-radius: 12px;
-  background: rgb(143 224 160 / 0.12);
-  color: inherit;
+  border: 0;
+  background: none;
+  color: #8fe0a0;
   font: 600 1.1rem/1 var(--font-ui);
   cursor: pointer;
 }
 .parl__verdicts [data-holds='0'] {
-  border-color: #f08a5a;
-  background: rgb(240 138 90 / 0.12);
+  color: #f08a5a;
 }
 .parl__verdicts button:disabled {
   opacity: 0.4;
@@ -913,7 +908,8 @@ svg text {
 }
 .parl__verdicts button[data-result='right'] {
   opacity: 1;
-  box-shadow: 0 0 0 3px var(--cream, #f3e9d2);
+  text-decoration: underline 2px;
+  text-underline-offset: 0.3em;
 }
 @media (max-width: 900px) {
   .parl__laws {

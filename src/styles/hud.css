@@ -139,16 +139,18 @@
   gap: 0.75rem;
   min-height: 48px;
   padding: 0.6rem 1.4rem;
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
-  background: var(--glass);
-  backdrop-filter: blur(10px);
+  border: 0;
+  background: none;
   color: var(--cream);
-  font: 500 1rem var(--font-display);
+  font: 500 1.1rem var(--font-display);
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: var(--shadow);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.9);
+  transition: color 200ms;
   animation: hint-in var(--fade) var(--ease);
+}
+.hint:hover {
+  color: var(--gold-bright);
 }
 .hint[hidden] {
   display: none;

@@ -24,7 +24,6 @@
 }
 .crispr__lab {
   padding: 1.25rem clamp(0.5rem, 2vw, 1.5rem) 1.5rem;
-  border: 1px solid rgb(143 240 224 / 0.25);
   border-radius: var(--radius, 14px);
   background:
     radial-gradient(ellipse at 50% 40%, rgb(95 214 194 / 0.12), transparent 70%), rgb(6 10 28 / 0.6);

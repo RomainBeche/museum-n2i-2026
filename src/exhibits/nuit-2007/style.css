@@ -106,7 +106,6 @@
   display: grid;
   gap: 1rem;
   padding: 1.25rem;
-  border: 1px solid var(--hairline);
   border-radius: var(--radius, 14px);
   background: rgb(15 26 46 / 0.6);
 }
@@ -137,8 +136,7 @@
 .nuit__steps button {
   min-height: 32px;
   padding: 0 0.55rem;
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
+  border: 0;
   background: transparent;
   color: var(--cream-dim, #cdbfa3);
   font: 500 0.78rem/1 var(--font-ui);
@@ -146,12 +144,11 @@
   cursor: pointer;
 }
 .nuit__steps button.is-passed {
-  border-color: var(--gold, #d6ad62);
   color: var(--cream, #f3e9d2);
 }
 .nuit__steps button[aria-current] {
-  background: var(--gold, #d6ad62);
-  color: #1a1408;
+  color: var(--gold-bright, #f1cf8a);
+  font-weight: 700;
 }
 .nuit__totals {
   display: grid;
