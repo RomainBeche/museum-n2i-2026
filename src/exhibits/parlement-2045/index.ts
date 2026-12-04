@@ -68,8 +68,10 @@ const parlement: ExhibitModule = {
       host,
       'Assemblée des citoyens, 2045',
       `<div class="parl">
-         <div class="parl__chamber" aria-hidden="true">${'<i></i>'.repeat(9)}</div>
-         <p class="parl__step"></p>
+         <div class="parl__head">
+           <div class="parl__chamber" aria-hidden="true">${[...Array(9).keys()].map((k) => `<i style="--k:${k}"></i>`).join('')}</div>
+           <p class="parl__step"></p>
+         </div>
          <div class="parl__laws">${laws}</div>
          <div class="parl__promise" hidden>
            <p class="parl__quote"></p>
